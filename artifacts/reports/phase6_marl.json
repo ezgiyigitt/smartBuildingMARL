@@ -20,8 +20,8 @@
   "full_window_timesteps": 720,
   "seed_trained": 0,
   "seeds_1_and_2": {
-    "status": "not run",
-    "reason": "Only seed 0 was trained. Seeds 1 and 2 were not run."
+    "status": "separate file",
+    "reason": "Seeds 1 and 2 of independent SAC, central SAC, and CTDE PPO are in artifacts/reports/phase6_extra_seeds.json. This file remains the seed-0 run. The filter was not repeated."
   },
   "mappo": "not run",
   "mappo_reason": "CityLearn 3.5.0 exposes citylearn.agents.sac.SAC and citylearn.agents.marlisa.MARLISA, not MAPPO. This controller is a clipped-surrogate PPO with a shared actor and a centralized value function. It is not recorded as MAPPO.",

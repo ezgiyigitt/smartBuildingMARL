@@ -8,7 +8,7 @@ Status: frozen for the paper text. Do not put an unrun plan in place of these st
 
 - Dataset: `citylearn_challenge_2023_phase_1`, building class `LSTMDynamicsBuilding`, actions include `cooling_device`.
 - Comparative runs exist. An earlier draft of this file said that none had been run. That sentence is withdrawn.
-- Training seed: 0. Seeds 1 and 2 of training were not run. The "up to 10 seeds" final stage was not run.
+- Training seed 0 is the table in `artifacts/reports/phase6_marl.json`. Seeds 1 and 2 of independent SAC, central SAC, and the CTDE PPO were trained on the same longer window and stored in `artifacts/reports/phase6_extra_seeds.json`. That file does not replace the seed-0 report. The heuristic filter was not run on seeds 1 and 2. The "up to 10 seeds" final stage was not run.
 - Controllers that were run: business-as-usual, basic rule-based, comfort-and-price rule-based, random, central SAC, independent SAC, fixed-constraint independent SAC, parameter-sharing CTDE PPO, and that PPO plus a heuristic conformal filter.
 - MAPPO: not run. CityLearn 3.5.0 ships SAC and MARLISA, not MAPPO. The shared-actor controller is a CTDE PPO variant.
 - Disturbances that were run: nominal, named-sensor Gaussian noise, missing observations with last-observation carry-forward, and a cooling actuator fault that multiplies the cooling command by 0.5. Noise and missing observations used seeds 0–2. The actuator fault used seed 0 only, because it has no random draw.

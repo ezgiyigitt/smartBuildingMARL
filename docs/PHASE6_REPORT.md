@@ -2,6 +2,7 @@
 
 Numbers in this file are copied from `artifacts/reports/phase6_marl.json`.
 Cells that were not executed say `not run`.
+Seeds 1 and 2 of the three learners are a separate run in `docs/PHASE6_EXTRA_SEEDS.md`. They do not replace this seed-0 table.
 
 ## 1. Live schema check
 

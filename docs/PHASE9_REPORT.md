@@ -23,7 +23,7 @@ The Markdown reports are rendered from the JSON files. Do not type a new table b
 ## What was not run
 
 - MAPPO: `not run`. CityLearn 3.5.0 does not provide it. The shared-actor method is a CTDE PPO variant.
-- Training seeds 1 and 2: `not run`.
+- Seeds 1 and 2 of independent SAC, central SAC, and CTDE PPO: recorded in `artifacts/reports/phase6_extra_seeds.json`. The heuristic filter on those seeds: `not run`. A 10-seed study: `not run`.
 - A 10-seed final study: `not run`.
 - A statistical test: `not run`. No p-value.
 - A reward-weight sensitivity study: `not run`. The scalar is a documented default.

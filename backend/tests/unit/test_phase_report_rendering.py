@@ -92,7 +92,7 @@ def test_phase_report_files_when_present() -> None:
         assert payload["phase"] == 6
         assert payload["reward"]["sensitivity_study"] is False
         assert payload["mappo"] == "not run"
-        assert payload["seeds_1_and_2"]["status"] == "not run"
+        assert payload["seeds_1_and_2"]["status"] == "separate file"
         assert payload["cooling_device_present"] is True
         text = (ROOT / "docs" / "PHASE6_REPORT.md").read_text(encoding="utf-8")
         assert "not run" in text

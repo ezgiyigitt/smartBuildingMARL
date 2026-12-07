@@ -8,7 +8,7 @@ Simulation-based academic research software. It does **not** control physical HV
 
 Phases 1–8 produced artifacts. Phase 9 freezes the protocol in [EXPERIMENT_PROTOCOL.md](EXPERIMENT_PROTOCOL.md) and [docs/PHASE9_REPORT.md](docs/PHASE9_REPORT.md).
 
-CityLearn policies were evaluated on `citylearn_challenge_2023_phase_1`. The numbers are in `docs/PHASE5_REPORT.md`, `docs/PHASE6_REPORT.md`, and `docs/PHASE7_REPORT.md`. MAPPO was not run. No p-value was computed. The conformal filter is not formally safe. Training seeds 1 and 2 were not run. Missing files stay `not run`.
+CityLearn policies were evaluated on `citylearn_challenge_2023_phase_1`. The numbers are in `docs/PHASE5_REPORT.md`, `docs/PHASE6_REPORT.md`, and `docs/PHASE7_REPORT.md`. MAPPO was not run. No p-value was computed. The conformal filter is not formally safe. Seeds 1 and 2 of the three learners are in `docs/PHASE6_EXTRA_SEEDS.md` and do not replace the seed-0 table. Missing files stay `not run`.
 
 Raw ASHRAE and Zenodo files are **not** in this repository. They must be downloaded by the researcher under the published licenses.
 

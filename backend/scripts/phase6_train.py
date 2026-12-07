@@ -2,7 +2,8 @@
 
 Development episodes are short. One longer training run per algorithm uses the
 full citylearn_challenge_2023_phase_1 episode, then a deterministic evaluation
-on that same window. MAPPO is not run. Seeds 1 and 2 are not run.
+on that same window. MAPPO is not run. This script trains seed 0 only.
+Seeds 1 and 2 of the three learners are written by phase6_extra_seeds.py.
 
 Retrain (weights are gitignored):
 
@@ -104,8 +105,11 @@ def main() -> int:
         "full_window_timesteps": int(metadata.time_steps),
         "seed_trained": SEED,
         "seeds_1_and_2": {
-            "status": "not run",
-            "reason": "Only seed 0 was trained. Seeds 1 and 2 were not run.",
+            "status": "separate file",
+            "reason": (
+                "This script trains seed 0 only. Seeds 1 and 2 of independent SAC, "
+                "central SAC, and CTDE PPO are in artifacts/reports/phase6_extra_seeds.json."
+            ),
         },
         "mappo": MAPPO_STATUS,
         "mappo_reason": MAPPO_REASON,
