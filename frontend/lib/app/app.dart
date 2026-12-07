@@ -9,7 +9,7 @@ class SmartBuildingApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'Occupant-Aware Building MARL',
+      title: 'Bina simülasyonu',
       theme: AppTheme.light(),
       routerConfig: appRouter,
       debugShowCheckedModeBanner: false,

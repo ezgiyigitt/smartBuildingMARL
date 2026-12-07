@@ -19,6 +19,7 @@ Planned (not implemented until the corresponding phase):
 | POST | `/api/occupancy/train` | 3 |
 | POST | `/api/occupancy/predict` | 3 |
 | POST | `/api/experiments` | 5–8 |
+| GET | `/api/overview` | 8, implemented (Phase 7 file only; missing file is not run) |
 | GET | `/api/experiments` | 8, implemented (on-disk runs only) |
 | GET | `/api/experiments/{id}` | 8, implemented |
 | POST | `/api/training/start` | 8, implemented; returns immediately and does not train |

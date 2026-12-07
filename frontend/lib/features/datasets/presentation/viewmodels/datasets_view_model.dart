@@ -36,7 +36,7 @@ class DatasetsViewModel extends Notifier<DatasetsState> {
       state = DatasetsState(
         loading: false,
         error:
-            'Cannot list datasets. Start the FastAPI backend first. ($error)',
+            'Veri listesi alınamadı. Önce API’yi başlat. ($error)',
       );
     }
   }

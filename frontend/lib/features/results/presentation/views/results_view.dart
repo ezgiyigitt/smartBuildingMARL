@@ -1,11 +1,12 @@
-import '../../../../core/widgets/status_page.dart';
+import 'package:flutter/material.dart';
 
-class ResultsView extends StatusPage {
-  const ResultsView({super.key})
-    : super(
-        title: 'Results and comparisons',
-        body:
-            'Comparisons bind to GET /api/results/{id} for phase5, phase6, and phase7. '
-            'This page does not train. If a file is missing the API returns not run.',
-      );
+import 'overview_page.dart';
+
+class ResultsView extends StatelessWidget {
+  const ResultsView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const OverviewPage();
+  }
 }

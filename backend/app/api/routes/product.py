@@ -219,6 +219,87 @@ def get_report(report_id: str) -> dict:
     return _read_report(report_id)
 
 
+_OVERVIEW_CONTROLLERS = (
+    "business_as_usual",
+    "basic_rbc",
+    "comfort_price_rbc",
+    "random",
+    "independent_sac",
+    "fixed_constraint_independent_sac",
+    "central_sac",
+    "ctde_ppo",
+    "proposed_ctde_ppo_heuristic_filter",
+)
+_OVERVIEW_SCENARIOS = (
+    "nominal",
+    "observation_noise",
+    "missing_observations",
+    "cooling_actuator_fault",
+)
+
+
+def _overview_row(controller_id: str, controller: object) -> dict:
+    if not isinstance(controller, dict):
+        return {
+            "id": controller_id,
+            "status": "not run",
+            "district_energy_kwh": None,
+            "mean_setpoint_violation_rate": None,
+            "delta_district_energy_kwh_vs_nominal": None,
+        }
+    return {
+        "id": controller_id,
+        "status": controller.get("status", "not run"),
+        "district_energy_kwh": controller.get("district_energy_kwh"),
+        "mean_setpoint_violation_rate": controller.get("mean_setpoint_violation_rate"),
+        "delta_district_energy_kwh_vs_nominal": controller.get("delta_district_energy_kwh_vs_nominal"),
+    }
+
+
+@router.get("/api/overview")
+def overview() -> dict:
+    """Numbers copied from the Phase 7 report already on disk. This does not train."""
+    payload = _read_report("phase7")
+    if payload.get("status") == "not run" or not isinstance(payload.get("scenarios"), dict):
+        return {
+            "status": "not run",
+            "formal_safety_claim": False,
+            "mappo_status": "not run",
+            "scenarios": [],
+        }
+    scenarios = payload["scenarios"]
+    episode_steps = None
+    built = []
+    for scenario_id in _OVERVIEW_SCENARIOS:
+        scenario = scenarios.get(scenario_id)
+        controllers = scenario.get("controllers") if isinstance(scenario, dict) else None
+        if not isinstance(controllers, dict):
+            built.append({"id": scenario_id, "status": "not run", "rows": []})
+            continue
+        if episode_steps is None:
+            for controller in controllers.values():
+                steps = controller.get("timesteps") if isinstance(controller, dict) else None
+                if isinstance(steps, int):
+                    episode_steps = steps
+                    break
+        built.append(
+            {
+                "id": scenario_id,
+                "status": "completed",
+                "rows": [_overview_row(controller_id, controllers.get(controller_id)) for controller_id in _OVERVIEW_CONTROLLERS],
+            }
+        )
+    return {
+        "status": "completed",
+        "dataset_name": payload.get("dataset_name"),
+        "episode_steps": episode_steps,
+        "statistical_test": payload.get("statistical_test", "not run"),
+        "formal_safety_claim": False,
+        "mappo_status": "not run",
+        "scenarios": built,
+    }
+
+
 @router.get("/api/reports/{report_id}/export")
 def export_report(report_id: str, format: str = "json") -> Response:
     payload = _read_report(report_id) if report_id in REPORT_FILES else {"status": "not run", "reason": "unknown report id"}

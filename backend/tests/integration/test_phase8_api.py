@@ -1,7 +1,11 @@
 """Phase 8 serves existing files and does not train."""
 
+import json
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
+from app.core.config import settings
 from app.main import app
 
 client = TestClient(app)
@@ -54,6 +58,23 @@ def test_experiment_id_rejects_traversal() -> None:
     response = client.get("/api/experiments/a..b")
     assert response.status_code == 400
     assert response.json()["detail"]["status"] == "not run"
+
+
+def test_overview_copies_phase7_or_says_not_run() -> None:
+    response = client.get("/api/overview")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["formal_safety_claim"] is False
+    assert body["mappo_status"] == "not run"
+    if body["status"] == "not run":
+        assert body["scenarios"] == []
+        return
+    report_path = Path(settings.project_root) / "artifacts" / "reports" / "phase7_robustness.json"
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    expected = report["scenarios"]["nominal"]["controllers"]["business_as_usual"]["district_energy_kwh"]
+    nominal = next(item for item in body["scenarios"] if item["id"] == "nominal")
+    row = next(item for item in nominal["rows"] if item["id"] == "business_as_usual")
+    assert row["district_energy_kwh"] == expected
 
 
 def test_experiments_list_is_only_on_disk() -> None:
