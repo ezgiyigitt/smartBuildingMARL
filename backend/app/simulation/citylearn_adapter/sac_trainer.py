@@ -70,7 +70,7 @@ def train_citylearn_sac(
     hyper = sac_hyperparameters(int(env.time_steps))
     agent = SAC(env, **hyper)
     episode_returns: list[float] = []
-    for _episode in range(episodes):
+    for episode_index in range(episodes):
         observations, _info = env.reset()
         terminated = False
         truncated = False
@@ -89,6 +89,11 @@ def train_citylearn_sac(
             total += float(sum(float(reward) for reward in rewards))
             observations = next_observations
         episode_returns.append(total)
+        print(
+            f"sac episode {episode_index + 1}/{episodes} "
+            f"central_agent={central_agent} return={total:.3f}",
+            flush=True,
+        )
 
     algorithm = "central_sac" if central_agent else "independent_sac"
     summary = {

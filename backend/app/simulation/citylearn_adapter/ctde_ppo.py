@@ -279,8 +279,13 @@ def train_ctde_ppo(
         high=high,
     )
     episode_returns: list[float] = []
-    for _episode in range(episodes):
-        episode_returns.append(_rollout_and_update(env, policy))
+    for episode_index in range(episodes):
+        episode_return = _rollout_and_update(env, policy)
+        episode_returns.append(episode_return)
+        print(
+            f"ctde_ppo episode {episode_index + 1}/{episodes} return={episode_return:.3f}",
+            flush=True,
+        )
 
     summary = {
         "algorithm": ALGORITHM_NAME,

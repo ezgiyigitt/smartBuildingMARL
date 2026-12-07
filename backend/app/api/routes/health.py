@@ -19,6 +19,7 @@ def health() -> HealthResponse:
         python_ok=python_ok,
         simulation_only=True,
         message=(
-            "Research API skeleton. No trained models or experimental results are served."
+            "Research API skeleton. No trained models are trained by this API. "
+            "Existing report files are served read-only when they are on disk."
         ),
     )
