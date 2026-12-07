@@ -33,6 +33,9 @@ def create_citylearn_env(
     central_agent: bool = False,
     simulation_start_time_step: int | None = None,
     simulation_end_time_step: int | None = None,
+    random_seed: int | None = None,
+    reward_function: Any | None = None,
+    reward_function_kwargs: dict[str, Any] | None = None,
 ) -> tuple[CityLearnEnv, EnvMetadata, ScenarioCompatibility]:
     """Construct CityLearnEnv from schema and enforce live compatibility gates.
 
@@ -43,11 +46,20 @@ def create_citylearn_env(
     if not path_obj.exists():
         raise FileNotFoundError(f"CityLearn schema not found at {path_obj}")
 
+    env_kwargs: dict[str, Any] = {}
+    if random_seed is not None:
+        env_kwargs["random_seed"] = random_seed
+    if reward_function is not None:
+        env_kwargs["reward_function"] = reward_function
+    if reward_function_kwargs is not None:
+        env_kwargs["reward_function_kwargs"] = reward_function_kwargs
+
     env = CityLearnEnv(
         schema=str(path_obj),
         central_agent=central_agent,
         simulation_start_time_step=simulation_start_time_step,
         simulation_end_time_step=simulation_end_time_step,
+        **env_kwargs,
     )
 
     # Re-run compatibility check on LIVE environment names
