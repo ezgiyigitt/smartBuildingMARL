@@ -41,6 +41,8 @@ def run_simulation(
     extra_config: dict[str, Any] | None = None,
     extra_metrics: dict[str, Any] | None = None,
     random_seed: int | None = None,
+    reward_function: Any | None = None,
+    reward_function_kwargs: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Run an episode with a controller and save standard experiment artifacts.
 
@@ -60,6 +62,8 @@ def run_simulation(
         simulation_start_time_step=simulation_start_time_step,
         simulation_end_time_step=simulation_end_time_step,
         random_seed=random_seed,
+        reward_function=reward_function,
+        reward_function_kwargs=reward_function_kwargs,
     )
 
     obs, info = env.reset()
