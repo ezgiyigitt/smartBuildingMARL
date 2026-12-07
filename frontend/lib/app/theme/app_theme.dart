@@ -7,6 +7,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
+      fontFamily: 'Segoe UI',
       scaffoldBackgroundColor: AppleColors.groupedBackground,
       canvasColor: AppleColors.groupedBackground,
       splashFactory: NoSplash.splashFactory,

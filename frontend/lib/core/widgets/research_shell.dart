@@ -23,17 +23,29 @@ class ResearchShell extends StatelessWidget {
       child: Row(
         children: [
           SizedBox(
-            width: 240,
+            width: 220,
             child: ColoredBox(
               color: AppleColors.sidebar,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 28, 12, 16),
+                padding: const EdgeInsets.fromLTRB(12, 22, 12, 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const Padding(
-                      padding: EdgeInsets.fromLTRB(10, 0, 10, 16),
-                      child: Text('Bina', style: AppleType.sidebar),
+                      padding: EdgeInsets.fromLTRB(8, 4, 8, 4),
+                      child: Text(
+                        'Simülasyon',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.2,
+                          color: AppleColors.label,
+                        ),
+                      ),
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(8, 0, 8, 14),
+                      child: Text('Kayıtlı sonuçlar', style: AppleType.footnote),
                     ),
                     for (var index = 0; index < _items.length; index++)
                       _SidebarButton(
@@ -45,6 +57,10 @@ class ResearchShell extends StatelessWidget {
                 ),
               ),
             ),
+          ),
+          const ColoredBox(
+            color: AppleColors.separator,
+            child: SizedBox(width: 0.5, height: double.infinity),
           ),
           Expanded(child: child),
         ],
@@ -89,30 +105,34 @@ class _SidebarButtonState extends State<_SidebarButton> {
   @override
   Widget build(BuildContext context) {
     final background = widget.selected
-        ? AppleColors.selection
+        ? AppleColors.systemBlue
         : _hover
         ? const Color(0x14000000)
         : Colors.transparent;
+    final foreground = widget.selected ? Colors.white : AppleColors.label;
+    final iconColor = widget.selected ? Colors.white : AppleColors.systemBlue;
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
       child: MouseRegion(
         onEnter: (_) => setState(() => _hover = true),
         onExit: (_) => setState(() => _hover = false),
-        child: Material(
-          color: background,
-          borderRadius: BorderRadius.circular(8),
-          child: InkWell(
-            onTap: widget.onTap,
-            borderRadius: BorderRadius.circular(8),
+        child: GestureDetector(
+          onTap: widget.onTap,
+          behavior: HitTestBehavior.opaque,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: background,
+              borderRadius: BorderRadius.circular(6),
+            ),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 36),
+              constraints: const BoxConstraints(minHeight: 32),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                 child: Row(
                   children: [
-                    Icon(widget.item.icon, size: 18, color: AppleColors.systemBlue),
+                    Icon(widget.item.icon, size: 16, color: iconColor),
                     const SizedBox(width: 8),
-                    Text(widget.item.label, style: AppleType.sidebar),
+                    Text(widget.item.label, style: AppleType.sidebar.copyWith(color: foreground)),
                   ],
                 ),
               ),

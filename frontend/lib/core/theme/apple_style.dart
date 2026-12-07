@@ -11,17 +11,18 @@ class AppleColors {
   static const separator = Color(0x5C3C3C43);
   static const systemBlue = Color(0xFF007AFF);
   static const systemRed = Color(0xFFFF3B30);
-  static const fill = Color(0xFFE3E3E8);
+  /// UISegmentedControl track: system gray at 12% opacity.
+  static const fill = Color(0x1F767680);
   static const selection = Color(0xFFD8D8DE);
   static const track = Color(0xFFE5E5EA);
 }
 
 class AppleType {
   static const largeTitle = TextStyle(
-    fontSize: 34,
+    fontSize: 26,
     height: 1.15,
     fontWeight: FontWeight.w700,
-    letterSpacing: 0.4,
+    letterSpacing: 0.2,
     color: AppleColors.label,
   );
   static const headline = TextStyle(
@@ -73,13 +74,19 @@ class ApplePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return ColoredBox(
       color: AppleColors.groupedBackground,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(32, 28, 32, 40),
-        children: [
-          Text(title, style: AppleType.largeTitle),
-          const SizedBox(height: 20),
-          ...children,
-        ],
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+            children: [
+              Text(title, style: AppleType.largeTitle),
+              const SizedBox(height: 8),
+              ...children,
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -203,16 +210,19 @@ class _Segment extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(1),
-      child: Material(
-        color: selected ? AppleColors.cell : Colors.transparent,
-        borderRadius: BorderRadius.circular(7),
-        elevation: selected ? 0.5 : 0,
-        shadowColor: const Color(0x33000000),
-        child: InkWell(
-          onTap: onTap,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: selected ? AppleColors.cell : Colors.transparent,
           borderRadius: BorderRadius.circular(7),
+          boxShadow: selected
+              ? const [BoxShadow(color: Color(0x14000000), blurRadius: 1, offset: Offset(0, 1))]
+              : null,
+        ),
+        child: GestureDetector(
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 32),
+            constraints: const BoxConstraints(minHeight: 28),
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
@@ -221,7 +231,8 @@ class _Segment extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 13,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.08,
                     color: AppleColors.label,
                   ),
                 ),
