@@ -19,13 +19,15 @@ Planned (not implemented until the corresponding phase):
 | POST | `/api/occupancy/train` | 3 |
 | POST | `/api/occupancy/predict` | 3 |
 | POST | `/api/experiments` | 5–8 |
-| GET | `/api/experiments` | 8 |
-| GET | `/api/experiments/{id}` | 8 |
-| POST | `/api/training/start` | 8 (async job) |
-| GET | `/api/training/{id}/status` | 8 |
-| POST | `/api/training/{id}/stop` | 8 |
-| GET | `/api/results/{id}` | 8 |
-| GET | `/api/reports/{id}` | 8 |
+| GET | `/api/experiments` | 8, implemented (on-disk runs only) |
+| GET | `/api/experiments/{id}` | 8, implemented |
+| POST | `/api/training/start` | 8, implemented; returns immediately and does not train |
+| GET | `/api/training/{id}/status` | 8, implemented |
+| POST | `/api/training/{id}/stop` | 8, implemented |
+| GET | `/api/results/{id}` | 8, implemented |
+| GET | `/api/reports` | 8, implemented |
+| GET | `/api/reports/{id}` | 8, implemented |
+| GET | `/api/reports/{id}/export` | 8, implemented (`json`, `csv`, `pdf` of an existing file) |
 
 Training endpoints must return a job id immediately. They must not block on RL.
 

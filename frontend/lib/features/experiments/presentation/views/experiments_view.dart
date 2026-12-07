@@ -5,7 +5,7 @@ class ExperimentsView extends StatusPage {
     : super(
         title: 'Experiment configuration',
         body:
-            'Configuration UI is deferred until a compatible CityLearn schema is inspected in Phase 5. '
-            'Reward weights remain unset until sensitivity analysis.',
+            'Runs already on disk are listed by GET /api/experiments. '
+            'The Phase 6 reward is a documented default, not a sensitivity study. This page does not train.',
       );
 }

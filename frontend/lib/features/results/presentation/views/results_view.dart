@@ -5,6 +5,7 @@ class ResultsView extends StatusPage {
     : super(
         title: 'Results and comparisons',
         body:
-            'Comparison charts bind only to stored experiment metrics. No runs exist yet.',
+            'Comparisons bind to GET /api/results/{id} for phase5, phase6, and phase7. '
+            'This page does not train. If a file is missing the API returns not run.',
       );
 }

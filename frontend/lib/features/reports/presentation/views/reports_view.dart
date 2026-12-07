@@ -5,7 +5,7 @@ class ReportsView extends StatusPage {
     : super(
         title: 'Scientific reports',
         body:
-            'Exports will copy dataset reports, evaluation files, and reproducibility metadata that already exist. '
-            'This page will not generate fabricated results.',
+            'Exports read files already on disk via GET /api/reports/{id}/export?format=json|csv|pdf. '
+            'This page does not train and does not invent numbers. Missing files are not run.',
       );
 }
