@@ -77,6 +77,14 @@ def test_overview_copies_phase7_or_says_not_run() -> None:
     assert row["district_energy_kwh"] == expected
 
 
+def test_home_page_is_the_results_screen() -> None:
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    assert "Simülasyon sonuçları" in response.text
+    assert "/api/overview" in response.text
+
+
 def test_experiments_list_is_only_on_disk() -> None:
     response = client.get("/api/experiments")
     assert response.status_code == 200

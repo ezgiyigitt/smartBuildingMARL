@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simülasyon</title>
+  <style>
+    :root {
+      --bg: #f2f2f7;
+      --sidebar: #ececf1;
+      --cell: #fff;
+      --label: #000;
+      --secondary: rgba(60, 60, 67, 0.6);
+      --separator: rgba(60, 60, 67, 0.29);
+      --blue: #007aff;
+      --track: #e5e5ea;
+      --fill: rgba(118, 118, 128, 0.12);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      display: flex;
+      background: var(--bg);
+      color: var(--label);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 17px;
+      line-height: 1.35;
+    }
+    nav {
+      width: 220px;
+      flex: none;
+      background: var(--sidebar);
+      border-right: 0.5px solid var(--separator);
+      padding: 22px 12px;
+    }
+    nav h1 { font-size: 22px; margin: 4px 8px 4px; letter-spacing: 0.2px; }
+    nav p { margin: 0 8px 14px; color: var(--secondary); font-size: 13px; }
+    nav a {
+      display: flex;
+      align-items: center;
+      min-height: 32px;
+      margin-bottom: 2px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      color: #fff;
+      background: var(--blue);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    main {
+      flex: 1;
+      overflow: auto;
+    }
+    .column {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px 20px 32px;
+    }
+    h2 { font-size: 26px; margin: 0 0 8px; letter-spacing: 0.2px; }
+    .note { color: var(--secondary); font-size: 13px; margin: 0 0 8px; }
+    .segments {
+      display: flex;
+      gap: 2px;
+      margin: 20px 0 0;
+      padding: 2px;
+      background: var(--fill);
+      border-radius: 9px;
+    }
+    .segments button {
+      flex: 1;
+      min-height: 28px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .segments button[aria-pressed="true"] {
+      background: #fff;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08);
+    }
+    .section {
+      margin: 18px 0 8px;
+      padding-left: 16px;
+      color: var(--secondary);
+      font-size: 13px;
+    }
+    .group {
+      background: var(--cell);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .row { padding: 12px 16px; }
+    .row + .row { border-top: 0.5px solid var(--separator); }
+    .top { display: flex; gap: 12px; align-items: flex-start; }
+    .top h3 { margin: 0; font-size: 17px; }
+    .top p { margin: 2px 0 0; color: var(--secondary); font-size: 13px; }
+    .kwh {
+      margin-left: auto;
+      color: var(--secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .bar { height: 4px; margin-top: 8px; background: var(--track); border-radius: 2px; overflow: hidden; }
+    .bar span { display: block; height: 100%; background: var(--blue); }
+    .meta { margin: 6px 0 0; color: var(--secondary); font-size: 13px; }
+    footer { margin: 8px 16px 0; color: var(--secondary); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <nav>
+    <h1>Simülasyon</h1>
+    <p>Kayıtlı sonuçlar</p>
+    <a href="/">Sonuçlar</a>
+  </nav>
+  <main>
+    <div class="column">
+      <h2>Simülasyon sonuçları</h2>
+      <p class="note">Bu ekran gerçek klimayı kontrol etmez. Sayılar daha önce kaydedilmiş bir simülasyondan gelir.</p>
+      <p class="note">Düşük elektrik her zaman daha iyi değildir. Soğutma kapalıysa tüketim azalır, bina ısınır. Ortak modelin filtresi bir güvenlik kanıtı değildir.</p>
+      <p class="note" id="steps"></p>
+      <div id="app">Yükleniyor…</div>
+    </div>
+  </main>
+  <script>
+    const labels = {
+      business_as_usual: "Soğutma kapalı",
+      basic_rbc: "Saat kuralı",
+      comfort_price_rbc: "Konfor ve fiyat kuralı",
+      random: "Rastgele komut",
+      independent_sac: "Her binanın kendi modeli",
+      central_sac: "Tek merkez model",
+      ctde_ppo: "Ortak model",
+      fixed_constraint_independent_sac: "Model ve sıcaklık sınırı",
+      proposed_ctde_ppo_heuristic_filter: "Ortak model ve filtre"
+    };
+    const notes = {
+      business_as_usual: "Klima komutu yok. Elektrik düşer, bina ısınır.",
+      basic_rbc: "Günün saatine göre sabit bir kural.",
+      comfort_price_rbc: "Sıcaklığa ve elektrik fiyatına bakar.",
+      random: "Komutlar rastgele seçilir.",
+      independent_sac: "Üç binanın her biri ayrı öğrenir.",
+      central_sac: "Tek model bütün binalara birden bakar.",
+      ctde_ppo: "Paylaşılan bir öğrenen model. MAPPO çalıştırılmadı.",
+      fixed_constraint_independent_sac: "Öğrenen model, oda çok ısınırsa soğutmayı artırır.",
+      proposed_ctde_ppo_heuristic_filter: "Ek filtre vardır. Bu bir güvenlik kanıtı değildir."
+    };
+    const scenes = {
+      nominal: "Normal",
+      observation_noise: "Sensör",
+      missing_observations: "Eksik",
+      cooling_actuator_fault: "Yarı güç"
+    };
+    const sceneDetail = {
+      nominal: "Sensörler ve soğutma, kayıttaki gibi.",
+      observation_noise: "Sıcaklık ve fiyat okumalarına küçük gürültü eklendi.",
+      missing_observations: "Bazı okumalar kayboldu. Son bilinen değer kullanıldı.",
+      cooling_actuator_fault: "Soğutma komutu yarı güçte uygulandı."
+    };
+    const grouped = (value) => {
+      const negative = value < 0;
+      const digits = String(Math.abs(value));
+      let text = "";
+      for (let i = 0; i < digits.length; i++) {
+        if (i > 0 && (digits.length - i) % 3 === 0) text += ".";
+        text += digits[i];
+      }
+      return (negative ? "-" : "") + text;
+    };
+    const kwh = (value) => value == null ? "yok" : grouped(Math.round(value)) + " kWh";
+    const signedKwh = (value) => {
+      const rounded = Math.round(value);
+      return (rounded > 0 ? "+" : "") + grouped(rounded) + " kWh";
+    };
+    const percent = (rate) => rate == null ? "yok" : "%" + (rate * 100).toFixed(1).replace(".", ",");
+
+    let data = null;
+    let selected = "nominal";
+
+    function draw() {
+      const app = document.getElementById("app");
+      if (!data || data.status === "not run" || !data.scenarios || !data.scenarios.length) {
+        app.textContent = "Kayıtlı sonuç yok. Bu tabloda uydurma sayı gösterilmez.";
+        return;
+      }
+      const scenario = data.scenarios.find((item) => item.id === selected) || data.scenarios[0];
+      selected = scenario.id;
+      const max = Math.max(0, ...scenario.rows.map((row) => row.district_energy_kwh || 0));
+      const buttons = data.scenarios.map((item) =>
+        `<button type="button" data-id="${item.id}" aria-pressed="${item.id === scenario.id}">${scenes[item.id] || item.id}</button>`
+      ).join("");
+      const rows = scenario.rows.map((row) => {
+        const energy = row.district_energy_kwh;
+        const width = energy == null || max <= 0 ? 0 : Math.min(100, energy / max * 100);
+        const delta = scenario.id !== "nominal" && row.delta_district_energy_kwh_vs_nominal != null
+          ? `<p class="meta">Normale göre: ${signedKwh(row.delta_district_energy_kwh_vs_nominal)}</p>`
+          : "";
+        return `<article class="row">
+          <div class="top">
+            <div><h3>${labels[row.id] || row.id}</h3><p>${notes[row.id] || ""}</p></div>
+            <div class="kwh">${row.status === "not run" ? "koşulmadı" : kwh(energy)}</div>
+          </div>
+          <div class="bar"><span style="width:${width}%"></span></div>
+          <p class="meta">Hedefin dışında: ${percent(row.mean_setpoint_violation_rate)}</p>
+          ${delta}
+        </article>`;
+      }).join("");
+      const test = data.statistical_test === "not run" ? " Bu farklar için istatistiksel test yapılmadı." : "";
+      app.innerHTML = `<div class="segments">${buttons}</div>
+        <div class="section">Yöntemler</div>
+        <div class="group">${rows}</div>
+        <footer>${sceneDetail[scenario.id] || ""} Elektrik, binaların şebekeden çektiği enerjidir. Hedefin dışında, iç sıcaklığın ayar bandının dışında kaldığı saatlerin payıdır. Bu bir anket sonucu değildir.${test}</footer>`;
+      app.querySelectorAll("button").forEach((button) => {
+        button.addEventListener("click", () => {
+          selected = button.dataset.id;
+          draw();
+        });
+      });
+    }
+
+    fetch("/api/overview").then((response) => response.json()).then((payload) => {
+      data = payload;
+      const steps = document.getElementById("steps");
+      if (payload.episode_steps) steps.textContent = payload.episode_steps + " saatlik kayıtlı koşu.";
+      draw();
+    }).catch(() => {
+      document.getElementById("app").textContent = "Sonuçlar yüklenemedi.";
+    });
+  </script>
+</body>
+</html>
