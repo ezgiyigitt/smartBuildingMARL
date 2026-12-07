@@ -81,7 +81,8 @@ def test_home_page_is_the_results_screen() -> None:
     response = client.get("/")
     assert response.status_code == 200
     assert "text/html" in response.headers["content-type"]
-    assert "Simülasyon sonuçları" in response.text
+    assert "Gerçek klimayı açmaz" in response.text
+    assert "Bu kayıt ne diyor?" in response.text
     assert "/api/overview" in response.text
 
 
