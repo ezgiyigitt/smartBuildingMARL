@@ -15,6 +15,7 @@ import json
 import subprocess
 import sys
 import traceback
+import warnings
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
@@ -49,6 +50,8 @@ from app.simulation.citylearn_adapter.reward import DocumentedWeightedReward  # 
 from app.simulation.citylearn_adapter.runner import run_simulation  # noqa: E402
 from app.simulation.citylearn_adapter.sac_trainer import REWARD_FUNCTION_KWARGS, load_sac_checkpoint  # noqa: E402
 from app.simulation.reporting import render_phase7_markdown, summarize_metrics  # noqa: E402
+
+warnings.filterwarnings("ignore", category=UserWarning, module=r"sklearn\..*")
 
 SCHEMA_PATH = ROOT / "data/raw/citylearn/citylearn_challenge_2023_phase_1/schema.json"
 PHASE6_REPORT = ROOT / "artifacts/reports/phase6_marl.json"
@@ -127,9 +130,10 @@ def main() -> int:
         "action_names": actions,
         "timesteps": int(metadata.time_steps),
         "window_note": (
-            "Full citylearn_challenge_2023_phase_1 episode, the same window as Phase 5. "
-            "KPIs are taken from the simulated plant. Controllers see disturbed observations "
-            "when a disturbance is set."
+            "Same citylearn_challenge_2023_phase_1 episode as Phase 5. "
+            "CityLearn reports time_steps=720 at construction; env.time_step after the episode is 719, "
+            "matching the Phase 5 metrics.json files. KPIs come from the simulated plant. "
+            "Controllers see disturbed observations when a disturbance is set."
         ),
         "phase6_policy_note": _phase6_note(controllers),
         "statistical_test": "not run",
@@ -148,6 +152,7 @@ def main() -> int:
             "The conformal filter remains a heuristic. It is not formally safe.",
             "Predicted TSV, when present, is diagnostic only. ASHRAE rows are not merged with CityLearn hours.",
             "Humidity is not a dynamically controlled state.",
+            "Evaluation does not pass random_seed into CityLearnEnv. Passing it changes non-zero-action trajectories relative to Phase 5; business-as-usual does not change.",
         ],
     }
     _write(report)
@@ -288,7 +293,6 @@ def _run_one(
             tsv_model_path=TSV_MODEL if TSV_MODEL.exists() else None,
             central_agent=central,
             disturbance=disturbance,
-            random_seed=RANDOM_ACTION_SEED,
             reward_function=DocumentedWeightedReward,
             reward_function_kwargs=dict(REWARD_FUNCTION_KWARGS),
             extra_config={"stage": "phase7", "disturbance_seed": seed, "scenario": scenario_name},

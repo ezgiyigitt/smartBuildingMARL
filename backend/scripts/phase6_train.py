@@ -128,6 +128,8 @@ def main() -> int:
             "Predicted TSV is diagnostic only and is not an in-simulator comfort vote.",
             "Indoor relative humidity is not a dynamically controlled state.",
             "Checkpoints under experiments/runs are gitignored. Retrain with the command in this report.",
+            "Training environments receive CityLearn random_seed. Deterministic evaluation does not, because that seed changes non-zero-action trajectories relative to the unseeded Phase 5 window. Business-as-usual is unchanged by the seed.",
+            "CityLearn reports time_steps=720 at construction. After the episode, env.time_step is 719, which matches the Phase 5 metrics.json files.",
         ],
     }
 
@@ -327,7 +329,6 @@ def _evaluate(
         output_dir=run_dir,
         tsv_model_path=TSV_MODEL if TSV_MODEL.exists() else None,
         central_agent=central,
-        random_seed=SEED,
         reward_function=DocumentedWeightedReward,
         reward_function_kwargs=dict(REWARD_FUNCTION_KWARGS),
         extra_config={
