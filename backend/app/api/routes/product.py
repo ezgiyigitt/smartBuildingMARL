@@ -5,6 +5,8 @@ from __future__ import annotations
 import csv
 import io
 import json
+
+import yaml
 import threading
 import uuid
 from datetime import datetime, timezone
@@ -238,6 +240,14 @@ _OVERVIEW_SCENARIOS = (
 )
 
 
+def _building_names() -> list[str] | None:
+    phase6 = _read_report("phase6")
+    names = phase6.get("building_names") if isinstance(phase6, dict) else None
+    if isinstance(names, list) and all(isinstance(item, str) for item in names):
+        return names
+    return None
+
+
 def _overview_row(controller_id: str, controller: object) -> dict:
     if not isinstance(controller, dict):
         return {
@@ -260,6 +270,18 @@ def _overview_row(controller_id: str, controller: object) -> dict:
         "cost_total": kpis.get("cost_total"),
         "carbon_emissions_total": kpis.get("carbon_emissions_total"),
     }
+
+
+@router.get("/api/lab/categories")
+def lab_categories() -> dict:
+    path = Path(settings.project_root) / "configs" / "experiment_categories.yaml"
+    if not path.exists():
+        return {"status": "not run", "categories": []}
+    payload = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    categories = payload.get("categories") if isinstance(payload, dict) else None
+    if not isinstance(categories, list):
+        return {"status": "not run", "categories": []}
+    return {"status": "completed", "categories": categories, "formal_safety_claim": False}
 
 
 @router.get("/api/overview")
@@ -298,6 +320,7 @@ def overview() -> dict:
     return {
         "status": "completed",
         "dataset_name": payload.get("dataset_name"),
+        "building_names": _building_names(),
         "episode_steps": episode_steps,
         "statistical_test": payload.get("statistical_test", "not run"),
         "formal_safety_claim": False,

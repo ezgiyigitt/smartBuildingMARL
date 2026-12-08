@@ -77,6 +77,18 @@ def test_overview_copies_phase7_or_says_not_run() -> None:
     assert row["district_energy_kwh"] == expected
 
 
+def test_lab_categories_leave_unsupported_runs_not_run() -> None:
+    response = client.get("/api/lab/categories")
+    assert response.status_code == 200
+    body = response.json()
+    by_id = {item["id"]: item for item in body["categories"]}
+    assert by_id["F"]["status"] == "not run"
+    assert by_id["G"]["status"] == "not run"
+    assert by_id["J"]["status"] == "not run"
+    assert "10%" in by_id["J"]["reason"] or "20%" in by_id["J"]["reason"]
+    assert body["formal_safety_claim"] is False
+
+
 def test_home_page_is_the_results_screen() -> None:
     response = client.get("/")
     assert response.status_code == 200
