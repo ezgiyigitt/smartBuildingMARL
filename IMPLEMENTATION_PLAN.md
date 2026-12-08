@@ -42,6 +42,8 @@ Async jobs, remaining API, dashboard binding to real artifacts, PDF/CSV/JSON exp
 
 Expand tests; freeze protocol; no result invention.
 
+Frozen in [EXPERIMENT_PROTOCOL.md](EXPERIMENT_PROTOCOL.md) and [docs/PHASE9_REPORT.md](docs/PHASE9_REPORT.md). Those files point at the Phase 6 and Phase 7 artifacts. They do not add a number.
+
 ## First scientific/technical incompatibilities (design-driving)
 
 | Issue | Decision |

@@ -3,9 +3,11 @@ import '../../../../core/widgets/status_page.dart';
 class ComfortAnalysisView extends StatusPage {
   const ComfortAnalysisView({super.key})
     : super(
-        title: 'Thermal sensation analysis',
+        title: 'Konfor',
         body:
-            'Phase 3 will train TSV models on downloaded ASHRAE data. '
-            'TSV is not displayed as measured thermal comfort.',
+            'Bu simülasyonda kimseye “sıcak mısın?” diye sorulmadı. '
+            'Ana sayfadaki yüzde, iç sıcaklığın ayar bandının dışında kaldığı saatlerin payıdır. '
+            'Tahmin edilen ısıl duyum bir anket sonucu değildir.',
+        footnote: 'Bu sayfa deney çalıştırmaz.',
       );
 }

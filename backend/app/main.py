@@ -1,7 +1,10 @@
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
-from app.api.routes import datasets, health
+from app.api.routes import datasets, episode, health, product, reports
 from app.core.logging import configure_logging
 
 configure_logging()
@@ -24,3 +27,12 @@ app.add_middleware(
 
 app.include_router(health.router)
 app.include_router(datasets.router)
+app.include_router(reports.router)
+app.include_router(product.router)
+app.include_router(episode.router)
+
+
+@app.get("/", include_in_schema=False)
+def home() -> FileResponse:
+    page = Path(__file__).resolve().parent / "static" / "index.html"
+    return FileResponse(page, media_type="text/html", headers={"Cache-Control": "no-store"})

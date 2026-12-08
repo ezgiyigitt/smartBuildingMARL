@@ -4,16 +4,24 @@ reproducibility:
   note: Final 10-seed comparisons are a target, not a completed result.
 
 reward_weights:
-  status: placeholders_pending_sensitivity_analysis
-  energy: null
-  cost: null
-  carbon: null
-  discomfort: null
-  peak: null
-  constraint_violation: null
+  status: documented_default_not_a_sensitivity_study
+  energy: 1.0
+  cost: 0.0
+  carbon: 0.0
+  discomfort: 1.0
+  peak: 0.0
+  constraint_violation: 0.0
+  discomfort_definition: >
+    citylearn.reward_function.ComfortReward setpoint deviation on the 2023
+    phase-1 schema band (1.0) and exponents (lower 2.0, higher 3.0).
+    This is not an ASHRAE thermal sensation vote.
+  sensitivity_study: false
   justification: >
-    Weights will be chosen after a documented sensitivity analysis in Phase 6–7.
-    Do not report a single weighted scalar as the scientific optimum.
+    Phase 6 uses an equal-weight sum of CityLearn's non-negative grid
+    electricity penalty (kWh) and the schema ComfortReward. Cost, carbon,
+    peak, and constraint_violation stay at 0 in the scalar and are not the
+    result of a sensitivity study. Cost and carbon are still reported as
+    CityLearn KPIs. Do not describe this scalar as a scientific optimum.
 
 safety_layer:
   type: heuristic_constraint_filter

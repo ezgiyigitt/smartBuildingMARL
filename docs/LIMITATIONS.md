@@ -14,3 +14,9 @@
 
 ## 3. Humidity Dynamics
 - In CityLearn, indoor relative humidity is present in the raw building CSVs but is not an active controlled state variable driven by dynamic moisture balance equations in the simulation engine.
+
+## 4. Phase 6 reward and Phase 7 statistics
+- The Phase 6 scalar reward is an equal-weight sum of non-negative grid electricity and CityLearn `ComfortReward`. That choice is a documented default, not a sensitivity study, and it is not an ASHRAE thermal sensation vote.
+- MAPPO is not the implemented controller. CityLearn 3.5.0 provides SAC and MARLISA. The shared-actor run is a CTDE PPO variant.
+- Phase 7 does not report a p-value. A handful of disturbance seeds and serially dependent hours do not support that test.
+- The conformal action override remains a heuristic filter. It is not formally safe.

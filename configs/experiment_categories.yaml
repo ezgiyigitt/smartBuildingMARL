@@ -1,0 +1,53 @@
+# Building Energy Lab categories. Status is what this repository has actually run.
+# A missing or unsupported category stays "not run". This file does not contain results.
+categories:
+  - id: A
+    title: Kayıtlı karşılaştırma
+    status: completed
+    source: artifacts/reports/phase7_robustness.json
+    reason: Nominal window already evaluated. The lab does not retrain it.
+  - id: B
+    title: Sensör gürültüsü
+    status: completed
+    source: artifacts/reports/phase7_robustness.json
+    reason: Observation noise for seeds 0–2 is already in the Phase 7 file.
+  - id: C
+    title: Eksik ölçüm
+    status: completed
+    source: artifacts/reports/phase7_robustness.json
+    reason: Missing observations for seeds 0–2 are already in the Phase 7 file.
+  - id: D
+    title: Klima yarı güç
+    status: completed
+    source: artifacts/reports/phase7_robustness.json
+    reason: Cooling command scaled by 0.5. Seeds 1 and 2 were not run because the fault has no random draw.
+  - id: E
+    title: Ek tohumlar
+    status: separate file
+    source: artifacts/reports/phase6_extra_seeds.json
+    reason: Seeds 1 and 2 of three learners exist. The filter was not repeated. This is not a 10-seed study.
+  - id: F
+    title: Mevsim
+    status: not run
+    source: null
+    reason: The 2023 phase-1 episode is one continuous window. No season switch was applied.
+  - id: G
+    title: Batarya 50 ve 150
+    status: not run
+    source: null
+    reason: Storage capacity in the schema was not changed. No 50 kWh or 150 kWh episode was run.
+  - id: H
+    title: Fiyat taraması
+    status: not run
+    source: null
+    reason: The documented reward keeps cost weight at 0. That is not a price sensitivity study.
+  - id: I
+    title: Karbon taraması
+    status: not run
+    source: null
+    reason: The documented reward keeps carbon weight at 0. Carbon KPI is logged, not optimized.
+  - id: J
+    title: Talep gerilimi
+    status: not run
+    source: null
+    reason: Demand was not scaled by 10% or 20% inside CityLearn. Synthetic stress was not applied.

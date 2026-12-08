@@ -3,9 +3,10 @@ import '../../../../core/widgets/status_page.dart';
 class ReinforcementLearningView extends StatusPage {
   const ReinforcementLearningView({super.key})
     : super(
-        title: 'Reinforcement learning training',
+        title: 'Eğitim',
         body:
-            'Training jobs will run asynchronously on the backend. '
-            'This view will not block the UI or execute RL locally.',
+            'Bu ekran model eğitmez. Yeniden eğitmek için proje klasöründe '
+            'backend\\scripts\\phase6_train.py çalıştırılır. Sonuçlar ana sayfada görünür.',
+        footnote: 'Bu sayfa deney çalıştırmaz.',
       );
 }

@@ -3,9 +3,9 @@ import '../../../../core/widgets/status_page.dart';
 class ExperimentsView extends StatusPage {
   const ExperimentsView({super.key})
     : super(
-        title: 'Experiment configuration',
+        title: 'Deneyler',
         body:
-            'Configuration UI is deferred until a compatible CityLearn schema is inspected in Phase 5. '
-            'Reward weights remain unset until sensitivity analysis.',
+            'Eğitim bu ekrandan başlamaz. Kayıtlı karşılaştırma ana sayfadaki tablodadır.',
+        footnote: 'Bu sayfa deney çalıştırmaz.',
       );
 }

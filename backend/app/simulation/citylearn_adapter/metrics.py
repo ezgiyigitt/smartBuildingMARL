@@ -3,12 +3,28 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
 
 import joblib
 import numpy as np
 import pandas as pd
 from citylearn.citylearn import CityLearnEnv
+
+
+def load_indoor_relative_humidity(schema_path: str | Path) -> dict[str, list[float]]:
+    """Read indoor relative humidity from the building CSVs next to a schema.
+
+    The column is an observational series shipped with the dataset. CityLearn does
+    not simulate it as a controlled moisture state. Callers must not row-merge
+    these hours with ASHRAE survey rows.
+    """
+    schema = Path(schema_path).resolve()
+    series: dict[str, list[float]] = {}
+    for csv_file in schema.parent.glob("Building_*.csv"):
+        frame = pd.read_csv(csv_file)
+        if "indoor_relative_humidity" in frame.columns:
+            series[csv_file.stem] = frame["indoor_relative_humidity"].astype(float).tolist()
+    return series
 
 
 def compute_episode_metrics(

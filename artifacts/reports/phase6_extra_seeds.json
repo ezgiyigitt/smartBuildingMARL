@@ -1,0 +1,861 @@
+{
+  "generated_at_utc": "2026-12-07T12:37:04.457322+00:00",
+  "phase": "6-extra-seeds",
+  "does_not_replace": "artifacts/reports/phase6_marl.json",
+  "dataset_name": "citylearn_challenge_2023_phase_1",
+  "seeds_trained": [
+    1,
+    2
+  ],
+  "statistical_test": "not run",
+  "statistical_test_reason": "Two extra seeds are not a hypothesis test. Hours inside an episode stay serially dependent. No p-value.",
+  "mappo": "not run",
+  "seeds": {
+    "1": {
+      "independent_sac": {
+        "status": "completed",
+        "training": {
+          "algorithm": "independent_sac",
+          "citylearn_class": "citylearn.agents.sac.SAC",
+          "central_agent": false,
+          "seed": 1,
+          "episodes": 3,
+          "episode_returns": [
+            -44406.733506249395,
+            -10921.512455045486,
+            -6303.481131410846
+          ],
+          "mean_episode_return": -20543.90903090191,
+          "final_episode_return": -6303.481131410846,
+          "window_timesteps": 720,
+          "hyperparameters": {
+            "hidden_dimension": [
+              64,
+              64
+            ],
+            "batch_size": 64,
+            "standardize_start_time_step": 64,
+            "end_exploration_time_step": 240,
+            "replay_buffer_capacity": 20000,
+            "update_per_time_step": 1,
+            "lr": 0.0003
+          },
+          "reward": {
+            "status": "documented_default_not_a_sensitivity_study",
+            "weights": {
+              "energy": 1.0,
+              "cost": 0.0,
+              "carbon": 0.0,
+              "discomfort": 1.0,
+              "peak": 0.0,
+              "constraint_violation": 0.0
+            },
+            "comfort_band": 1.0,
+            "lower_exponent": 2.0,
+            "higher_exponent": 3.0,
+            "discomfort_definition": "citylearn.reward_function.ComfortReward setpoint deviation. Not an ASHRAE TSV and not a comfort vote inside the simulator.",
+            "humidity_in_reward": false,
+            "ashrae_rows_merged_with_citylearn": false,
+            "sensitivity_study": false,
+            "note": "Weights were not selected by a sensitivity study. Cost, carbon, peak, and constraint_violation stay at 0 in the scalar; cost and carbon are still logged as CityLearn KPIs."
+          },
+          "building_class": "LSTMDynamicsBuilding",
+          "action_names": [
+            "dhw_storage",
+            "electrical_storage",
+            "cooling_device"
+          ],
+          "dataset_name": "citylearn_challenge_2023_phase_1",
+          "mappo": "not run"
+        },
+        "evaluation": {
+          "timesteps": 719,
+          "district_energy_kwh": 2231.0085721239448,
+          "citylearn_district_kpis": {
+            "all_time_peak_average": 0.9078320828691504,
+            "annual_normalized_unserved_energy_total": 2.0330547707668225e-11,
+            "carbon_emissions_total": 0.8671759094437529,
+            "cost_total": 0.8452203079257575,
+            "daily_one_minus_load_factor_average": 1.0117392069855418,
+            "daily_peak_average": 0.8863741667665938,
+            "discomfort_cold_delta_average": 2.0952301025390625,
+            "discomfort_cold_delta_maximum": 2.0952301025390625,
+            "discomfort_cold_delta_minimum": 2.0952301025390625,
+            "discomfort_cold_proportion": 0.00046816479400749064,
+            "discomfort_hot_delta_average": 2.390102505247235,
+            "discomfort_hot_delta_maximum": 3.165268898010254,
+            "discomfort_hot_delta_minimum": 2.0262765884399414,
+            "discomfort_hot_proportion": 0.030853372536665615,
+            "discomfort_proportion": 0.031321537330673103,
+            "electricity_consumption_total": 0.8696289728109879,
+            "monthly_one_minus_load_factor_average": 1.0147911579796007,
+            "one_minus_thermal_resilience_proportion": null,
+            "power_outage_normalized_unserved_energy_total": 0.0,
+            "ramping_average": 0.9341584541753407,
+            "zero_net_energy": 0.8652493977888039
+          },
+          "mean_setpoint_violation_rate": 0.39313861845155307,
+          "occupant_weighted_violation_degree_hours": 1574.6625232696533,
+          "buildings": {
+            "Building_1": {
+              "electricity_consumption_kwh": 819.2630247473717,
+              "mean_indoor_temperature_c": 24.307227154600437,
+              "setpoint_violation_rate": 0.36995827538247567,
+              "max_overheat_delta_c": 3.2502288818359375,
+              "occupant_weighted_violation_degree_hours": 819.0980548858643
+            },
+            "Building_2": {
+              "electricity_consumption_kwh": 605.327236674726,
+              "mean_indoor_temperature_c": 25.512125081578283,
+              "setpoint_violation_rate": 0.6578581363004172,
+              "max_overheat_delta_c": 3.4717178344726562,
+              "occupant_weighted_violation_degree_hours": 484.13694953918457
+            },
+            "Building_3": {
+              "electricity_consumption_kwh": 806.4183107018471,
+              "mean_indoor_temperature_c": 24.362498934643657,
+              "setpoint_violation_rate": 0.15159944367176634,
+              "max_overheat_delta_c": 1.2690887451171875,
+              "occupant_weighted_violation_degree_hours": 271.4275188446045
+            }
+          },
+          "diagnostic_comfort_tsv": {
+            "status": "computed",
+            "domain_shift_warning": "Diagnostic indicator only. ASHRAE field survey models transferred to CityLearn simulation lack dynamic clo/met/vel states. Do not claim measured comfort.",
+            "buildings": {
+              "Building_1": {
+                "mean_predicted_tsv": -0.4144645340751043,
+                "std_predicted_tsv": 1.6613455213683934,
+                "fraction_acceptable_comfort_band": 0.4325452016689847,
+                "fraction_severe_discomfort": 0.5674547983310153
+              },
+              "Building_2": {
+                "mean_predicted_tsv": 0.6397774687065368,
+                "std_predicted_tsv": 1.2917316839218416,
+                "fraction_acceptable_comfort_band": 0.7315716272600834,
+                "fraction_severe_discomfort": 0.26842837273991654
+              },
+              "Building_3": {
+                "mean_predicted_tsv": -0.28372739916550765,
+                "std_predicted_tsv": 1.6222203617403017,
+                "fraction_acceptable_comfort_band": 0.6022253129346314,
+                "fraction_severe_discomfort": 0.39777468706536856
+              }
+            }
+          },
+          "episode_return": -3581.520380989723
+        },
+        "checkpoint": "experiments/runs/20261207_123341_independent_sac_seed1_seed1/checkpoints/policy.pt",
+        "run_dir": "experiments/runs/20261207_123341_independent_sac_seed1_seed1"
+      },
+      "central_sac": {
+        "status": "completed",
+        "training": {
+          "algorithm": "central_sac",
+          "citylearn_class": "citylearn.agents.sac.SAC",
+          "central_agent": true,
+          "seed": 1,
+          "episodes": 3,
+          "episode_returns": [
+            -53488.676378264856,
+            -19433.43400934424,
+            -15170.463477966254
+          ],
+          "mean_episode_return": -29364.19128852512,
+          "final_episode_return": -15170.463477966254,
+          "window_timesteps": 720,
+          "hyperparameters": {
+            "hidden_dimension": [
+              64,
+              64
+            ],
+            "batch_size": 64,
+            "standardize_start_time_step": 64,
+            "end_exploration_time_step": 240,
+            "replay_buffer_capacity": 20000,
+            "update_per_time_step": 1,
+            "lr": 0.0003
+          },
+          "reward": {
+            "status": "documented_default_not_a_sensitivity_study",
+            "weights": {
+              "energy": 1.0,
+              "cost": 0.0,
+              "carbon": 0.0,
+              "discomfort": 1.0,
+              "peak": 0.0,
+              "constraint_violation": 0.0
+            },
+            "comfort_band": 1.0,
+            "lower_exponent": 2.0,
+            "higher_exponent": 3.0,
+            "discomfort_definition": "citylearn.reward_function.ComfortReward setpoint deviation. Not an ASHRAE TSV and not a comfort vote inside the simulator.",
+            "humidity_in_reward": false,
+            "ashrae_rows_merged_with_citylearn": false,
+            "sensitivity_study": false,
+            "note": "Weights were not selected by a sensitivity study. Cost, carbon, peak, and constraint_violation stay at 0 in the scalar; cost and carbon are still logged as CityLearn KPIs."
+          },
+          "building_class": "LSTMDynamicsBuilding",
+          "action_names": [
+            "dhw_storage",
+            "electrical_storage",
+            "cooling_device",
+            "dhw_storage",
+            "electrical_storage",
+            "cooling_device",
+            "dhw_storage",
+            "electrical_storage",
+            "cooling_device"
+          ],
+          "dataset_name": "citylearn_challenge_2023_phase_1",
+          "mappo": "not run"
+        },
+        "evaluation": {
+          "timesteps": 719,
+          "district_energy_kwh": 2039.219347205013,
+          "citylearn_district_kpis": {
+            "all_time_peak_average": 0.9965579639365091,
+            "annual_normalized_unserved_energy_total": 1.0370473519897385e-10,
+            "carbon_emissions_total": 0.7784025565128423,
+            "cost_total": 0.7688415856716144,
+            "daily_one_minus_load_factor_average": 1.043983656741388,
+            "daily_peak_average": 0.8549858792217321,
+            "discomfort_cold_delta_average": null,
+            "discomfort_cold_delta_maximum": null,
+            "discomfort_cold_delta_minimum": null,
+            "discomfort_cold_proportion": 0.0,
+            "discomfort_hot_delta_average": 2.8530053884821394,
+            "discomfort_hot_delta_maximum": 6.148625373840332,
+            "discomfort_hot_delta_minimum": 2.0004701614379883,
+            "discomfort_hot_proportion": 0.3410619902691729,
+            "discomfort_proportion": 0.3410619902691729,
+            "electricity_consumption_total": 0.7809271839362039,
+            "monthly_one_minus_load_factor_average": 1.051766013021106,
+            "one_minus_thermal_resilience_proportion": null,
+            "power_outage_normalized_unserved_energy_total": 0.0,
+            "ramping_average": 0.9325921725151534,
+            "zero_net_energy": 0.7694355282654364
+          },
+          "mean_setpoint_violation_rate": 0.6541492814093649,
+          "occupant_weighted_violation_degree_hours": 4229.7830448150635,
+          "buildings": {
+            "Building_1": {
+              "electricity_consumption_kwh": 728.4669971466064,
+              "mean_indoor_temperature_c": 25.705812730112726,
+              "setpoint_violation_rate": 0.8581363004172462,
+              "max_overheat_delta_c": 6.158195495605469,
+              "occupant_weighted_violation_degree_hours": 2794.4233474731445
+            },
+            "Building_2": {
+              "electricity_consumption_kwh": 475.0199758671224,
+              "mean_indoor_temperature_c": 26.986274156848978,
+              "setpoint_violation_rate": 0.9415855354659249,
+              "max_overheat_delta_c": 6.139055252075195,
+              "occupant_weighted_violation_degree_hours": 1245.0630779266357
+            },
+            "Building_3": {
+              "electricity_consumption_kwh": 835.7323741912842,
+              "mean_indoor_temperature_c": 24.084581645705605,
+              "setpoint_violation_rate": 0.1627260083449235,
+              "max_overheat_delta_c": 1.9591846466064453,
+              "occupant_weighted_violation_degree_hours": 190.2966194152832
+            }
+          },
+          "diagnostic_comfort_tsv": {
+            "status": "computed",
+            "domain_shift_warning": "Diagnostic indicator only. ASHRAE field survey models transferred to CityLearn simulation lack dynamic clo/met/vel states. Do not claim measured comfort.",
+            "buildings": {
+              "Building_1": {
+                "mean_predicted_tsv": 0.6856745479833102,
+                "std_predicted_tsv": 1.4467663082980835,
+                "fraction_acceptable_comfort_band": 0.6536856745479833,
+                "fraction_severe_discomfort": 0.3463143254520167
+              },
+              "Building_2": {
+                "mean_predicted_tsv": 1.2406119610570236,
+                "std_predicted_tsv": 1.1490905460770429,
+                "fraction_acceptable_comfort_band": 0.6369958275382476,
+                "fraction_severe_discomfort": 0.36300417246175243
+              },
+              "Building_3": {
+                "mean_predicted_tsv": -0.7885952712100139,
+                "std_predicted_tsv": 1.6272481960503953,
+                "fraction_acceptable_comfort_band": 0.4102920723226704,
+                "fraction_severe_discomfort": 0.5897079276773296
+              }
+            }
+          },
+          "episode_return": -9831.38831871453
+        },
+        "checkpoint": "experiments/runs/20261207_123341_central_sac_seed1_seed1/checkpoints/policy.pt",
+        "run_dir": "experiments/runs/20261207_123341_central_sac_seed1_seed1"
+      },
+      "ctde_ppo": {
+        "status": "completed",
+        "training": {
+          "algorithm": "parameter_sharing_ctde_ppo",
+          "mappo": "not run",
+          "mappo_reason": "CityLearn 3.5.0 exposes citylearn.agents.sac.SAC and citylearn.agents.marlisa.MARLISA, not MAPPO. This controller is a clipped-surrogate PPO with a shared actor and a centralized value function. It is not recorded as MAPPO.",
+          "central_agent": false,
+          "seed": 1,
+          "episodes": 6,
+          "episode_returns": [
+            -789804.7881672722,
+            -818448.1839745654,
+            -741145.7937600235,
+            -715948.2356561512,
+            -730179.6399618452,
+            -731097.970870476
+          ],
+          "mean_episode_return": -754437.435398389,
+          "final_episode_return": -731097.970870476,
+          "window_timesteps": 720,
+          "hyperparameters": {
+            "hidden_size": 64,
+            "gamma": 0.99,
+            "gae_lambda": 0.95,
+            "clip_eps": 0.2,
+            "lr": 0.0003,
+            "epochs": 4,
+            "entropy_coef": 0.01,
+            "value_coef": 0.5,
+            "max_grad_norm": 0.5
+          },
+          "reward": {
+            "status": "documented_default_not_a_sensitivity_study",
+            "weights": {
+              "energy": 1.0,
+              "cost": 0.0,
+              "carbon": 0.0,
+              "discomfort": 1.0,
+              "peak": 0.0,
+              "constraint_violation": 0.0
+            },
+            "comfort_band": 1.0,
+            "lower_exponent": 2.0,
+            "higher_exponent": 3.0,
+            "discomfort_definition": "citylearn.reward_function.ComfortReward setpoint deviation. Not an ASHRAE TSV and not a comfort vote inside the simulator.",
+            "humidity_in_reward": false,
+            "ashrae_rows_merged_with_citylearn": false,
+            "sensitivity_study": false,
+            "note": "Weights were not selected by a sensitivity study. Cost, carbon, peak, and constraint_violation stay at 0 in the scalar; cost and carbon are still logged as CityLearn KPIs."
+          },
+          "building_class": "LSTMDynamicsBuilding",
+          "action_names": [
+            "dhw_storage",
+            "electrical_storage",
+            "cooling_device"
+          ],
+          "dataset_name": "citylearn_challenge_2023_phase_1",
+          "team_reward": "sum of per-building documented rewards"
+        },
+        "evaluation": {
+          "timesteps": 719,
+          "district_energy_kwh": 3522.038223952055,
+          "citylearn_district_kpis": {
+            "all_time_peak_average": 1.0610586371601303,
+            "annual_normalized_unserved_energy_total": 1.2485113477848564e-11,
+            "carbon_emissions_total": 1.3196926330238388,
+            "cost_total": 1.2726210310204038,
+            "daily_one_minus_load_factor_average": 0.8071223251190205,
+            "daily_peak_average": 1.0688083833969895,
+            "discomfort_cold_delta_average": 4.667776130315779,
+            "discomfort_cold_delta_maximum": 7.984218915303548,
+            "discomfort_cold_delta_minimum": 2.0169893900553384,
+            "discomfort_cold_proportion": 0.7231624604758071,
+            "discomfort_hot_delta_average": 2.7797550533128823,
+            "discomfort_hot_delta_maximum": 4.536399841308594,
+            "discomfort_hot_delta_minimum": 2.037710189819336,
+            "discomfort_hot_proportion": 0.014330218068535827,
+            "discomfort_proportion": 0.737492678544343,
+            "electricity_consumption_total": 1.3464138520310776,
+            "monthly_one_minus_load_factor_average": 0.9383562759345807,
+            "one_minus_thermal_resilience_proportion": null,
+            "power_outage_normalized_unserved_energy_total": 0.0,
+            "ramping_average": 0.9322355099070667,
+            "zero_net_energy": 1.352888635306961
+          },
+          "mean_setpoint_violation_rate": 0.07834955957348169,
+          "occupant_weighted_violation_degree_hours": 150.55102157592773,
+          "buildings": {
+            "Building_1": {
+              "electricity_consumption_kwh": 1448.3594331145287,
+              "mean_indoor_temperature_c": 18.335030705607153,
+              "setpoint_violation_rate": 0.004172461752433936,
+              "max_overheat_delta_c": 1.3787174224853516,
+              "occupant_weighted_violation_degree_hours": 2.4975967407226562
+            },
+            "Building_2": {
+              "electricity_consumption_kwh": 843.6920336186886,
+              "mean_indoor_temperature_c": 22.561445443122874,
+              "setpoint_violation_rate": 0.21974965229485396,
+              "max_overheat_delta_c": 4.536399841308594,
+              "occupant_weighted_violation_degree_hours": 130.1815948486328
+            },
+            "Building_3": {
+              "electricity_consumption_kwh": 1229.9867572188377,
+              "mean_indoor_temperature_c": 21.853167285839607,
+              "setpoint_violation_rate": 0.011126564673157162,
+              "max_overheat_delta_c": 0.9201602935791016,
+              "occupant_weighted_violation_degree_hours": 17.871829986572266
+            }
+          },
+          "diagnostic_comfort_tsv": {
+            "status": "computed",
+            "domain_shift_warning": "Diagnostic indicator only. ASHRAE field survey models transferred to CityLearn simulation lack dynamic clo/met/vel states. Do not claim measured comfort.",
+            "buildings": {
+              "Building_1": {
+                "mean_predicted_tsv": -1.827538247566064,
+                "std_predicted_tsv": 0.8243636587460567,
+                "fraction_acceptable_comfort_band": 0.3101529902642559,
+                "fraction_severe_discomfort": 0.6898470097357441
+              },
+              "Building_2": {
+                "mean_predicted_tsv": -1.062586926286509,
+                "std_predicted_tsv": 1.7405351391676867,
+                "fraction_acceptable_comfort_band": 0.26008344923504867,
+                "fraction_severe_discomfort": 0.7399165507649513
+              },
+              "Building_3": {
+                "mean_predicted_tsv": -1.972183588317107,
+                "std_predicted_tsv": 0.9891228126369941,
+                "fraction_acceptable_comfort_band": 0.11265646731571627,
+                "fraction_severe_discomfort": 0.8873435326842837
+              }
+            }
+          },
+          "episode_return": -258000.1853514248
+        },
+        "checkpoint": "experiments/runs/20261207_123341_ctde_ppo_seed1_seed1/checkpoints/policy.pt",
+        "run_dir": "experiments/runs/20261207_123341_ctde_ppo_seed1_seed1"
+      },
+      "heuristic_filter": {
+        "status": "not run",
+        "reason": "The extra-seed run does not apply the conformal filter."
+      }
+    },
+    "2": {
+      "independent_sac": {
+        "status": "completed",
+        "training": {
+          "algorithm": "independent_sac",
+          "citylearn_class": "citylearn.agents.sac.SAC",
+          "central_agent": false,
+          "seed": 2,
+          "episodes": 3,
+          "episode_returns": [
+            -39816.303335072866,
+            -8599.965009039146,
+            -7203.819935582622
+          ],
+          "mean_episode_return": -18540.029426564877,
+          "final_episode_return": -7203.819935582622,
+          "window_timesteps": 720,
+          "hyperparameters": {
+            "hidden_dimension": [
+              64,
+              64
+            ],
+            "batch_size": 64,
+            "standardize_start_time_step": 64,
+            "end_exploration_time_step": 240,
+            "replay_buffer_capacity": 20000,
+            "update_per_time_step": 1,
+            "lr": 0.0003
+          },
+          "reward": {
+            "status": "documented_default_not_a_sensitivity_study",
+            "weights": {
+              "energy": 1.0,
+              "cost": 0.0,
+              "carbon": 0.0,
+              "discomfort": 1.0,
+              "peak": 0.0,
+              "constraint_violation": 0.0
+            },
+            "comfort_band": 1.0,
+            "lower_exponent": 2.0,
+            "higher_exponent": 3.0,
+            "discomfort_definition": "citylearn.reward_function.ComfortReward setpoint deviation. Not an ASHRAE TSV and not a comfort vote inside the simulator.",
+            "humidity_in_reward": false,
+            "ashrae_rows_merged_with_citylearn": false,
+            "sensitivity_study": false,
+            "note": "Weights were not selected by a sensitivity study. Cost, carbon, peak, and constraint_violation stay at 0 in the scalar; cost and carbon are still logged as CityLearn KPIs."
+          },
+          "building_class": "LSTMDynamicsBuilding",
+          "action_names": [
+            "dhw_storage",
+            "electrical_storage",
+            "cooling_device"
+          ],
+          "dataset_name": "citylearn_challenge_2023_phase_1",
+          "mappo": "not run"
+        },
+        "evaluation": {
+          "timesteps": 719,
+          "district_energy_kwh": 2246.297714546323,
+          "citylearn_district_kpis": {
+            "all_time_peak_average": 0.9201725962134444,
+            "annual_normalized_unserved_energy_total": 2.9453781545915556e-11,
+            "carbon_emissions_total": 0.8719580336914087,
+            "cost_total": 0.861211834500509,
+            "daily_one_minus_load_factor_average": 1.031693598017257,
+            "daily_peak_average": 0.911886723789455,
+            "discomfort_cold_delta_average": 2.1640567779541016,
+            "discomfort_cold_delta_maximum": 2.1640567779541016,
+            "discomfort_cold_delta_minimum": 2.1640567779541016,
+            "discomfort_cold_proportion": 0.00046816479400749064,
+            "discomfort_hot_delta_average": 2.2591265128077573,
+            "discomfort_hot_delta_maximum": 2.5246849060058594,
+            "discomfort_hot_delta_minimum": 2.075068791707357,
+            "discomfort_hot_proportion": 0.023584304665896602,
+            "discomfort_proportion": 0.02405246945990409,
+            "electricity_consumption_total": 0.8757515385859049,
+            "monthly_one_minus_load_factor_average": 1.0162653361902638,
+            "one_minus_thermal_resilience_proportion": null,
+            "power_outage_normalized_unserved_energy_total": 0.0,
+            "ramping_average": 0.9740420383243406,
+            "zero_net_energy": 0.870584493276965
+          },
+          "mean_setpoint_violation_rate": 0.4937413073713491,
+          "occupant_weighted_violation_degree_hours": 1545.1610927581787,
+          "buildings": {
+            "Building_1": {
+              "electricity_consumption_kwh": 879.9995602965355,
+              "mean_indoor_temperature_c": 23.75228112795091,
+              "setpoint_violation_rate": 0.14881780250347706,
+              "max_overheat_delta_c": 2.3598709106445312,
+              "occupant_weighted_violation_degree_hours": 320.30659675598145
+            },
+            "Building_2": {
+              "electricity_consumption_kwh": 620.7455298751593,
+              "mean_indoor_temperature_c": 25.364987610775838,
+              "setpoint_violation_rate": 0.564673157162726,
+              "max_overheat_delta_c": 3.4853172302246094,
+              "occupant_weighted_violation_degree_hours": 392.67540168762207
+            },
+            "Building_3": {
+              "electricity_consumption_kwh": 745.5526243746281,
+              "mean_indoor_temperature_c": 25.03362335183856,
+              "setpoint_violation_rate": 0.7677329624478443,
+              "max_overheat_delta_c": 2.196962356567383,
+              "occupant_weighted_violation_degree_hours": 832.1790943145752
+            }
+          },
+          "diagnostic_comfort_tsv": {
+            "status": "computed",
+            "domain_shift_warning": "Diagnostic indicator only. ASHRAE field survey models transferred to CityLearn simulation lack dynamic clo/met/vel states. Do not claim measured comfort.",
+            "buildings": {
+              "Building_1": {
+                "mean_predicted_tsv": -0.8331015299026425,
+                "std_predicted_tsv": 1.5520510829546108,
+                "fraction_acceptable_comfort_band": 0.3657858136300417,
+                "fraction_severe_discomfort": 0.6342141863699583
+              },
+              "Building_2": {
+                "mean_predicted_tsv": 0.6105702364394993,
+                "std_predicted_tsv": 1.3253491240800161,
+                "fraction_acceptable_comfort_band": 0.713490959666203,
+                "fraction_severe_discomfort": 0.2865090403337969
+              },
+              "Building_3": {
+                "mean_predicted_tsv": 0.7051460361613352,
+                "std_predicted_tsv": 1.4305872626605178,
+                "fraction_acceptable_comfort_band": 0.6954102920723226,
+                "fraction_severe_discomfort": 0.3045897079276773
+              }
+            }
+          },
+          "episode_return": -3973.556504459208
+        },
+        "checkpoint": "experiments/runs/20261207_123341_independent_sac_seed2_seed2/checkpoints/policy.pt",
+        "run_dir": "experiments/runs/20261207_123341_independent_sac_seed2_seed2"
+      },
+      "central_sac": {
+        "status": "completed",
+        "training": {
+          "algorithm": "central_sac",
+          "citylearn_class": "citylearn.agents.sac.SAC",
+          "central_agent": true,
+          "seed": 2,
+          "episodes": 3,
+          "episode_returns": [
+            -49084.95838367716,
+            -17180.16606326079,
+            -19604.299981014086
+          ],
+          "mean_episode_return": -28623.141475984015,
+          "final_episode_return": -19604.299981014086,
+          "window_timesteps": 720,
+          "hyperparameters": {
+            "hidden_dimension": [
+              64,
+              64
+            ],
+            "batch_size": 64,
+            "standardize_start_time_step": 64,
+            "end_exploration_time_step": 240,
+            "replay_buffer_capacity": 20000,
+            "update_per_time_step": 1,
+            "lr": 0.0003
+          },
+          "reward": {
+            "status": "documented_default_not_a_sensitivity_study",
+            "weights": {
+              "energy": 1.0,
+              "cost": 0.0,
+              "carbon": 0.0,
+              "discomfort": 1.0,
+              "peak": 0.0,
+              "constraint_violation": 0.0
+            },
+            "comfort_band": 1.0,
+            "lower_exponent": 2.0,
+            "higher_exponent": 3.0,
+            "discomfort_definition": "citylearn.reward_function.ComfortReward setpoint deviation. Not an ASHRAE TSV and not a comfort vote inside the simulator.",
+            "humidity_in_reward": false,
+            "ashrae_rows_merged_with_citylearn": false,
+            "sensitivity_study": false,
+            "note": "Weights were not selected by a sensitivity study. Cost, carbon, peak, and constraint_violation stay at 0 in the scalar; cost and carbon are still logged as CityLearn KPIs."
+          },
+          "building_class": "LSTMDynamicsBuilding",
+          "action_names": [
+            "dhw_storage",
+            "electrical_storage",
+            "cooling_device",
+            "dhw_storage",
+            "electrical_storage",
+            "cooling_device",
+            "dhw_storage",
+            "electrical_storage",
+            "cooling_device"
+          ],
+          "dataset_name": "citylearn_challenge_2023_phase_1",
+          "mappo": "not run"
+        },
+        "evaluation": {
+          "timesteps": 719,
+          "district_energy_kwh": 2070.8130891826004,
+          "citylearn_district_kpis": {
+            "all_time_peak_average": 0.9774746659329778,
+            "annual_normalized_unserved_energy_total": 8.929502568925518e-11,
+            "carbon_emissions_total": 0.7935143624897384,
+            "cost_total": 0.7528372338109725,
+            "daily_one_minus_load_factor_average": 1.0605730692066309,
+            "daily_peak_average": 0.8893788837948703,
+            "discomfort_cold_delta_average": 2.3630193074544272,
+            "discomfort_cold_delta_maximum": 3.0895328521728516,
+            "discomfort_cold_delta_minimum": 2.017749786376953,
+            "discomfort_cold_proportion": 0.008426966292134831,
+            "discomfort_hot_delta_average": 2.6474675140779165,
+            "discomfort_hot_delta_maximum": 4.342831293741862,
+            "discomfort_hot_delta_minimum": 2.0037409464518228,
+            "discomfort_hot_proportion": 0.21931732530598436,
+            "discomfort_proportion": 0.22774429159811918,
+            "electricity_consumption_total": 0.8041696044334277,
+            "monthly_one_minus_load_factor_average": 1.0456257442374846,
+            "one_minus_thermal_resilience_proportion": null,
+            "power_outage_normalized_unserved_energy_total": 0.0,
+            "ramping_average": 0.9747470883980179,
+            "zero_net_energy": 0.7906439963783822
+          },
+          "mean_setpoint_violation_rate": 0.7297171998145572,
+          "occupant_weighted_violation_degree_hours": 3594.099359512329,
+          "buildings": {
+            "Building_1": {
+              "electricity_consumption_kwh": 803.5454083383083,
+              "mean_indoor_temperature_c": 24.60390362852306,
+              "setpoint_violation_rate": 0.521557719054242,
+              "max_overheat_delta_c": 4.308443069458008,
+              "occupant_weighted_violation_degree_hours": 1313.1981182098389
+            },
+            "Building_2": {
+              "electricity_consumption_kwh": 553.8949409034103,
+              "mean_indoor_temperature_c": 26.1148445171839,
+              "setpoint_violation_rate": 0.8400556328233658,
+              "max_overheat_delta_c": 4.999912261962891,
+              "occupant_weighted_violation_degree_hours": 741.4443550109863
+            },
+            "Building_3": {
+              "electricity_consumption_kwh": 713.3727399408817,
+              "mean_indoor_temperature_c": 25.557622880365322,
+              "setpoint_violation_rate": 0.827538247566064,
+              "max_overheat_delta_c": 3.783811569213867,
+              "occupant_weighted_violation_degree_hours": 1539.456886291504
+            }
+          },
+          "diagnostic_comfort_tsv": {
+            "status": "computed",
+            "domain_shift_warning": "Diagnostic indicator only. ASHRAE field survey models transferred to CityLearn simulation lack dynamic clo/met/vel states. Do not claim measured comfort.",
+            "buildings": {
+              "Building_1": {
+                "mean_predicted_tsv": -0.18636995827538247,
+                "std_predicted_tsv": 1.823592270751852,
+                "fraction_acceptable_comfort_band": 0.3852573018080668,
+                "fraction_severe_discomfort": 0.6147426981919333
+              },
+              "Building_2": {
+                "mean_predicted_tsv": 1.066759388038943,
+                "std_predicted_tsv": 1.1426706324977998,
+                "fraction_acceptable_comfort_band": 0.7399165507649513,
+                "fraction_severe_discomfort": 0.26008344923504867
+              },
+              "Building_3": {
+                "mean_predicted_tsv": 1.0764951321279554,
+                "std_predicted_tsv": 1.1868500447975014,
+                "fraction_acceptable_comfort_band": 0.6828929068150209,
+                "fraction_severe_discomfort": 0.31710709318497915
+              }
+            }
+          },
+          "episode_return": -7551.588320391625
+        },
+        "checkpoint": "experiments/runs/20261207_123341_central_sac_seed2_seed2/checkpoints/policy.pt",
+        "run_dir": "experiments/runs/20261207_123341_central_sac_seed2_seed2"
+      },
+      "ctde_ppo": {
+        "status": "completed",
+        "training": {
+          "algorithm": "parameter_sharing_ctde_ppo",
+          "mappo": "not run",
+          "mappo_reason": "CityLearn 3.5.0 exposes citylearn.agents.sac.SAC and citylearn.agents.marlisa.MARLISA, not MAPPO. This controller is a clipped-surrogate PPO with a shared actor and a centralized value function. It is not recorded as MAPPO.",
+          "central_agent": false,
+          "seed": 2,
+          "episodes": 6,
+          "episode_returns": [
+            -825316.031592145,
+            -788767.6689704312,
+            -728041.9382815956,
+            -779161.5264470216,
+            -800259.6220494566,
+            -708203.0039967006
+          ],
+          "mean_episode_return": -771624.9652228919,
+          "final_episode_return": -708203.0039967006,
+          "window_timesteps": 720,
+          "hyperparameters": {
+            "hidden_size": 64,
+            "gamma": 0.99,
+            "gae_lambda": 0.95,
+            "clip_eps": 0.2,
+            "lr": 0.0003,
+            "epochs": 4,
+            "entropy_coef": 0.01,
+            "value_coef": 0.5,
+            "max_grad_norm": 0.5
+          },
+          "reward": {
+            "status": "documented_default_not_a_sensitivity_study",
+            "weights": {
+              "energy": 1.0,
+              "cost": 0.0,
+              "carbon": 0.0,
+              "discomfort": 1.0,
+              "peak": 0.0,
+              "constraint_violation": 0.0
+            },
+            "comfort_band": 1.0,
+            "lower_exponent": 2.0,
+            "higher_exponent": 3.0,
+            "discomfort_definition": "citylearn.reward_function.ComfortReward setpoint deviation. Not an ASHRAE TSV and not a comfort vote inside the simulator.",
+            "humidity_in_reward": false,
+            "ashrae_rows_merged_with_citylearn": false,
+            "sensitivity_study": false,
+            "note": "Weights were not selected by a sensitivity study. Cost, carbon, peak, and constraint_violation stay at 0 in the scalar; cost and carbon are still logged as CityLearn KPIs."
+          },
+          "building_class": "LSTMDynamicsBuilding",
+          "action_names": [
+            "dhw_storage",
+            "electrical_storage",
+            "cooling_device"
+          ],
+          "dataset_name": "citylearn_challenge_2023_phase_1",
+          "team_reward": "sum of per-building documented rewards"
+        },
+        "evaluation": {
+          "timesteps": 719,
+          "district_energy_kwh": 3911.385293364525,
+          "citylearn_district_kpis": {
+            "all_time_peak_average": 1.0624929154619134,
+            "annual_normalized_unserved_energy_total": 6.786861175762232e-11,
+            "carbon_emissions_total": 1.4714310055712183,
+            "cost_total": 1.4021553958494781,
+            "daily_one_minus_load_factor_average": 0.7664715646168734,
+            "daily_peak_average": 1.1130787864763596,
+            "discomfort_cold_delta_average": 5.108076152591013,
+            "discomfort_cold_delta_maximum": 8.039515177408854,
+            "discomfort_cold_delta_minimum": 2.0553995768229165,
+            "discomfort_cold_proportion": 0.809674413991856,
+            "discomfort_hot_delta_average": 2.546141242980957,
+            "discomfort_hot_delta_maximum": 3.6984920501708984,
+            "discomfort_hot_delta_minimum": 2.0087337493896484,
+            "discomfort_hot_proportion": 0.006230529595015576,
+            "discomfort_proportion": 0.8159049435868715,
+            "electricity_consumption_total": 1.4954310913639486,
+            "monthly_one_minus_load_factor_average": 0.907364541392216,
+            "one_minus_thermal_resilience_proportion": null,
+            "power_outage_normalized_unserved_energy_total": 0.0,
+            "ramping_average": 0.9746939357716492,
+            "zero_net_energy": 1.5015556148456068
+          },
+          "mean_setpoint_violation_rate": 0.046824292999536395,
+          "occupant_weighted_violation_degree_hours": 69.79082870483398,
+          "buildings": {
+            "Building_1": {
+              "electricity_consumption_kwh": 1611.9063423871994,
+              "mean_indoor_temperature_c": 17.0239665279468,
+              "setpoint_violation_rate": 0.0027816411682892906,
+              "max_overheat_delta_c": 1.230173110961914,
+              "occupant_weighted_violation_degree_hours": 2.078826904296875
+            },
+            "Building_2": {
+              "electricity_consumption_kwh": 938.549939095974,
+              "mean_indoor_temperature_c": 21.926662498123953,
+              "setpoint_violation_rate": 0.13630041724617525,
+              "max_overheat_delta_c": 3.6984920501708984,
+              "occupant_weighted_violation_degree_hours": 65.33894538879395
+            },
+            "Building_3": {
+              "electricity_consumption_kwh": 1360.9290118813515,
+              "mean_indoor_temperature_c": 21.30983352395855,
+              "setpoint_violation_rate": 0.0013908205841446453,
+              "max_overheat_delta_c": 0.6390399932861328,
+              "occupant_weighted_violation_degree_hours": 2.373056411743164
+            }
+          },
+          "diagnostic_comfort_tsv": {
+            "status": "computed",
+            "domain_shift_warning": "Diagnostic indicator only. ASHRAE field survey models transferred to CityLearn simulation lack dynamic clo/met/vel states. Do not claim measured comfort.",
+            "buildings": {
+              "Building_1": {
+                "mean_predicted_tsv": -1.9248956884561892,
+                "std_predicted_tsv": 0.791070090187462,
+                "fraction_acceptable_comfort_band": 0.2767732962447844,
+                "fraction_severe_discomfort": 0.7232267037552156
+              },
+              "Building_2": {
+                "mean_predicted_tsv": -1.3351877607788596,
+                "std_predicted_tsv": 1.5893507520828896,
+                "fraction_acceptable_comfort_band": 0.2517385257301808,
+                "fraction_severe_discomfort": 0.7482614742698191
+              },
+              "Building_3": {
+                "mean_predicted_tsv": -2.1515994436717665,
+                "std_predicted_tsv": 0.7139340952817775,
+                "fraction_acceptable_comfort_band": 0.07232267037552156,
+                "fraction_severe_discomfort": 0.9276773296244785
+              }
+            }
+          },
+          "episode_return": -398191.2175190104
+        },
+        "checkpoint": "experiments/runs/20261207_123341_ctde_ppo_seed2_seed2/checkpoints/policy.pt",
+        "run_dir": "experiments/runs/20261207_123341_ctde_ppo_seed2_seed2"
+      },
+      "heuristic_filter": {
+        "status": "not run",
+        "reason": "The extra-seed run does not apply the conformal filter."
+      }
+    }
+  }
+}

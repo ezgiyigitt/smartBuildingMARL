@@ -13,7 +13,7 @@ These limitations are known **before** implementation. They are not experimental
 7. **Conformal prediction** assumes exchangeability; that fails under temporal dependence and dataset shift. Coverage in simulation is empirical.
 8. **No physical plant.** Nothing here is a deployed BMS controller.
 9. **Zenodo 13884633** is a complete-case ASHRAE extract, not a Turkey occupancy study.
-10. **Reward weights** are not scientifically identified until sensitivity analysis exists.
+10. **Reward weights** are not scientifically identified until sensitivity analysis exists. Phase 6 records an equal-weight electricity-plus-ComfortReward default and labels it as not a sensitivity study.
 11. **Safety language.** The filter is heuristic. No CBF/barrier certificate is claimed in Phase 1.
 
 ## Technical
