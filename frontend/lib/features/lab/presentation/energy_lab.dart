@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/gestures.dart';
 
 import '../../../core/constants/api_constants.dart';
 
@@ -20,7 +21,7 @@ class _EnergyLabState extends State<EnergyLab> {
   int _index = 0;
   bool _playing = false;
   double _speed = 1;
-  String _status = 'not run';
+  String _status = '';
   Timer? _play;
   Timer? _poll;
   String _building = 'Building_1';
@@ -50,7 +51,7 @@ class _EnergyLabState extends State<EnergyLab> {
         _status = episode.steps.isEmpty ? 'not run' : 'completed';
       });
     } catch (error) {
-      if (mounted) setState(() => _status = 'error: $error');
+      if (mounted) setState(() => _status = _explain(error));
     }
   }
 
@@ -85,12 +86,16 @@ class _EnergyLabState extends State<EnergyLab> {
           }
         } catch (error) {
           timer.cancel();
-          if (mounted) setState(() => _status = 'error: $error');
+          if (mounted) setState(() => _status = _explain(error));
         }
       });
     } catch (error) {
-      if (mounted) setState(() => _status = 'error: $error');
+      if (mounted) setState(() => _status = _explain(error));
     }
+  }
+
+  void _needSeries(String control) {
+    setState(() => _status = '$control: not run. Önce bölüm açın veya başlatın.');
   }
 
   void _setPlaying(bool value) {
@@ -118,6 +123,7 @@ class _EnergyLabState extends State<EnergyLab> {
       title: 'Building Energy Lab',
       debugShowCheckedModeBanner: false,
       theme: CupertinoThemeData(brightness: brightness),
+      scrollBehavior: const _ClickScrollBehavior(),
       home: Builder(builder: (context) => CupertinoPageScaffold(
         backgroundColor: CupertinoColors.systemGroupedBackground,
         child: Column(
@@ -144,22 +150,32 @@ class _EnergyLabState extends State<EnergyLab> {
                     onController: (value) => setState(() => _controller = value),
                     onStart: _start,
                     onOpen: _openLatest,
-                    onPlay: () => _setPlaying(true),
-                    onPause: () => _setPlaying(false),
+                    onPlay: () => _episode == null ? _needSeries('Oynat') : _setPlaying(true),
+                    onPause: () => _episode == null ? _needSeries('Durdur') : _setPlaying(false),
                     onReset: () {
+                      if (_episode == null) {
+                        _needSeries('Başa sar');
+                        return;
+                      }
                       _setPlaying(false);
                       setState(() => _index = 0);
                     },
                     onSpeed: (value) {
+                      if (_episode == null) {
+                        _needSeries('Hız');
+                        return;
+                      }
                       setState(() => _speed = value);
                       if (_playing) _setPlaying(true);
                     },
-                    onScrub: _episode == null
-                        ? null
-                        : (value) {
-                            _setPlaying(false);
-                            setState(() => _index = value.round());
-                          },
+                    onScrub: (value) {
+                      if (_episode == null) {
+                        _needSeries('Kaydırma');
+                        return;
+                      }
+                      _setPlaying(false);
+                      setState(() => _index = value.round());
+                    },
                     onTheme: _toggleTheme,
                   ),
                 2 => _TextPage(title: 'Deneyler', onTheme: _toggleTheme, body: 'Mevsim, batarya boyutu, fiyat, karbon ve talep gerilimi bu kısa bölümde yok. Başlat, Simülasyon sekmesindeki kayıtlı kontrolcüleri koşar.'),
@@ -179,7 +195,15 @@ class _EnergyLabState extends State<EnergyLab> {
               inactiveColor: CupertinoColors.systemGrey,
               height: 50,
               iconSize: 22,
-              onTap: (index) => setState(() => _tab = index),
+              onTap: (index) => setState(() {
+                _tab = index;
+                _status = switch (index) {
+                  0 => 'Ana',
+                  1 => 'Simülasyon',
+                  2 => 'Deneyler',
+                  _ => 'Analiz',
+                };
+              }),
               items: const [
                 BottomNavigationBarItem(icon: Icon(CupertinoIcons.house), label: 'Ana'),
                 BottomNavigationBarItem(icon: Icon(CupertinoIcons.play_circle), label: 'Simülasyon'),
@@ -207,7 +231,7 @@ class _HousePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomScrollView(
       slivers: [
-        CupertinoSliverNavigationBar(largeTitle: Text(title), trailing: CupertinoButton(padding: EdgeInsets.zero, onPressed: onTheme, child: const Icon(CupertinoIcons.settings))),
+        SliverToBoxAdapter(child: _TitleBar(title: title, onTheme: onTheme)),
         SliverFillRemaining(
           hasScrollBody: false,
           child: Padding(
@@ -258,7 +282,7 @@ class _SimulationPage extends StatelessWidget {
   final VoidCallback onPause;
   final VoidCallback onReset;
   final ValueChanged<double> onSpeed;
-  final ValueChanged<double>? onScrub;
+  final ValueChanged<double> onScrub;
   final VoidCallback onTheme;
 
   @override
@@ -266,7 +290,7 @@ class _SimulationPage extends StatelessWidget {
     final ready = episode != null && episode!.steps.isNotEmpty;
     return CustomScrollView(
       slivers: [
-        CupertinoSliverNavigationBar(largeTitle: const Text('Simülasyon'), trailing: CupertinoButton(padding: EdgeInsets.zero, onPressed: onTheme, child: const Icon(CupertinoIcons.settings))),
+        SliverToBoxAdapter(child: _TitleBar(title: 'Simülasyon', onTheme: onTheme)),
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
@@ -288,15 +312,18 @@ class _SimulationPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 CupertinoButton(padding: EdgeInsets.zero, onPressed: () => _pickController(context), child: Text(_controllerLabel(controller))),
-                CupertinoButton.filled(onPressed: status == 'running' ? null : onStart, child: const Text('Başlat')),
-                Text(status),
+                CupertinoButton.filled(
+                  onPressed: status == 'running' ? () {} : onStart,
+                  child: Text(status == 'running' ? 'Çalışıyor' : 'Başlat'),
+                ),
+                Text(status.isEmpty ? 'Hazır' : status),
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    CupertinoButton(onPressed: ready && !playing ? onPlay : null, child: const Icon(CupertinoIcons.play_fill)),
-                    CupertinoButton(onPressed: ready && playing ? onPause : null, child: const Icon(CupertinoIcons.pause_fill)),
-                    CupertinoButton(onPressed: ready ? onReset : null, child: const Icon(CupertinoIcons.backward_end_fill)),
-                    CupertinoButton(onPressed: ready ? () => onSpeed(speed == 1 ? 2 : 1) : null, child: Text(speed == 1 ? '1×' : '2×')),
+                    CupertinoButton(onPressed: onPlay, child: const Icon(CupertinoIcons.play_fill)),
+                    CupertinoButton(onPressed: onPause, child: const Icon(CupertinoIcons.pause_fill)),
+                    CupertinoButton(onPressed: onReset, child: const Icon(CupertinoIcons.backward_end_fill)),
+                    CupertinoButton(onPressed: () => onSpeed(speed == 1 ? 2 : 1), child: Text(speed == 1 ? '1×' : '2×')),
                   ],
                 ),
                 CupertinoSlider(
@@ -339,7 +366,7 @@ class _TextPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomScrollView(
       slivers: [
-        CupertinoSliverNavigationBar(largeTitle: Text(title), trailing: CupertinoButton(padding: EdgeInsets.zero, onPressed: onTheme, child: const Icon(CupertinoIcons.settings))),
+        SliverToBoxAdapter(child: _TitleBar(title: title, onTheme: onTheme)),
         SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.all(20), child: Text(body, style: const TextStyle(fontSize: 17, height: 1.4)))),
       ],
     );
@@ -360,19 +387,20 @@ class _HouseStage extends StatefulWidget {
 class _HouseStageState extends State<_HouseStage> {
   double _yaw = -0.6;
   double _scale = 1;
-  double _scaleBase = 1;
   final _targets = <String, Offset>{};
 
   @override
   Widget build(BuildContext context) {
     final step = widget.frame?.buildings[widget.building];
-    return GestureDetector(
-      onScaleStart: (_) => _scaleBase = _scale,
-      onScaleUpdate: (details) {
-        setState(() {
-          _scale = (_scaleBase * details.scale).clamp(0.85, 2.1);
-          _yaw = (_yaw + details.focalPointDelta.dx * 0.008).clamp(-1.1, 1.1);
-        });
+    return Listener(
+      onPointerSignal: (event) {
+        if (event is PointerScrollEvent) {
+          setState(() => _scale = (_scale * (event.scrollDelta.dy > 0 ? 0.92 : 1.08)).clamp(0.85, 2.1));
+        }
+      },
+      child: GestureDetector(
+      onPanUpdate: (details) {
+        setState(() => _yaw = (_yaw + details.delta.dx * 0.008).clamp(-1.1, 1.1));
       },
       onTapUp: (details) {
         final hit = _targets.entries.where((entry) => (entry.value - details.localPosition).distance < 36);
@@ -397,8 +425,48 @@ class _HouseStageState extends State<_HouseStage> {
         ),
         child: const SizedBox.expand(),
       ),
+    ),
     );
   }
+}
+
+class _TitleBar extends StatelessWidget {
+  const _TitleBar({required this.title, required this.onTheme});
+
+  final String title;
+  final VoidCallback onTheme;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 28, 12, 8),
+      child: Row(
+        children: [
+          Expanded(child: Text(title, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w700))),
+          CupertinoButton(onPressed: onTheme, child: const Icon(CupertinoIcons.settings)),
+        ],
+      ),
+    );
+  }
+}
+
+class _ClickScrollBehavior extends CupertinoScrollBehavior {
+  const _ClickScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => const {
+        PointerDeviceKind.touch,
+        PointerDeviceKind.stylus,
+        PointerDeviceKind.trackpad,
+      };
+}
+
+String _explain(Object error) {
+  if (error is DioException) {
+    final uri = error.requestOptions.uri;
+    return 'API hatası: ${error.message ?? error.type.name}. $uri';
+  }
+  return 'API hatası: $error';
 }
 
 String _sheetText(String part, _BuildingStep? step, List<String> absent) {
