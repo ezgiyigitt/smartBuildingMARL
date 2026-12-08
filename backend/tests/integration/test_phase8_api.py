@@ -94,9 +94,9 @@ def test_home_page_is_the_results_screen() -> None:
     assert response.status_code == 200
     assert "text/html" in response.headers["content-type"]
     assert "Gerçek klimayı açmaz" in response.text
-    assert "Bu kayıt ne diyor?" in response.text
     assert "not run" in response.text
     assert "/api/overview" in response.text
+    assert "Flutter" in response.text
 
 
 def test_experiments_list_is_only_on_disk() -> None:

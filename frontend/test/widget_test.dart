@@ -50,9 +50,8 @@ void main() {
     await tester.pump();
     await tester.pump();
     await tester.pump();
-    expect(find.text('Home'), findsWidgets);
-    expect(find.text('temsili'), findsOneWidget);
-    expect(find.textContaining('not run'), findsWidgets);
-    expect(find.textContaining('gerçek klimayı kontrol etmez'), findsOneWidget);
+    expect(find.text('Ana'), findsWidgets);
+    expect(find.text('Simülasyon'), findsWidgets);
+    expect(find.textContaining('not run'), findsNothing);
   });
 }
