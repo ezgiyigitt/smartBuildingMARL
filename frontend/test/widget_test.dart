@@ -50,11 +50,9 @@ void main() {
     await tester.pump();
     await tester.pump();
     await tester.pump();
-    expect(find.textContaining('Simülasyon sonuçları'), findsOneWidget);
+    expect(find.text('Home'), findsWidgets);
+    expect(find.text('temsili'), findsOneWidget);
+    expect(find.textContaining('not run'), findsWidgets);
     expect(find.textContaining('gerçek klimayı kontrol etmez'), findsOneWidget);
-    expect(find.text('Soğutma kapalı'), findsOneWidget);
-    expect(find.textContaining('1.097 kWh'), findsOneWidget);
-    expect(find.textContaining('Hedefin dışında: %98,2'), findsOneWidget);
-    expect(find.textContaining('güvenlik kanıtı değildir'), findsWidgets);
   });
 }

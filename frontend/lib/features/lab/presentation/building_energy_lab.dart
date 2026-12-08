@@ -18,295 +18,375 @@ class _BuildingEnergyLabState extends ConsumerState<BuildingEnergyLab> {
 
   @override
   Widget build(BuildContext context) {
-    final overview = ref.watch(overviewViewModelProvider);
+    final state = ref.watch(overviewViewModelProvider);
     final page = switch (_index) {
-      0 => _HomeTab(state: overview),
-      1 => _BuildingTab(state: overview),
-      2 => _AnalyticsTab(state: overview),
-      3 => const _LabTab(),
-      _ => const _MethodTab(),
+      0 => _HomePage(state: state),
+      1 => _SimulationPage(state: state),
+      2 => const _ExperimentsPage(),
+      3 => _AnalyticsPage(state: state),
+      _ => const _SettingsPage(),
     };
-    return Column(
-      children: [
-        Expanded(child: page),
-        CupertinoTabBar(
-          currentIndex: _index,
-          onTap: (index) => setState(() => _index = index),
-          items: const [
-            BottomNavigationBarItem(icon: Icon(CupertinoIcons.house), label: 'Ana'),
-            BottomNavigationBarItem(icon: Icon(CupertinoIcons.building_2_fill), label: 'Bina'),
-            BottomNavigationBarItem(icon: Icon(CupertinoIcons.chart_bar), label: 'Analiz'),
-            BottomNavigationBarItem(icon: Icon(CupertinoIcons.lab_flask), label: 'Lab'),
-            BottomNavigationBarItem(icon: Icon(CupertinoIcons.book), label: 'Yöntem'),
-          ],
-        ),
-      ],
+    return ColoredBox(
+      color: CupertinoColors.systemGroupedBackground,
+      child: Column(
+        children: [
+          Expanded(child: page),
+          CupertinoTabBar(
+            currentIndex: _index,
+            backgroundColor: CupertinoColors.systemBackground.withValues(alpha: 0.86),
+            activeColor: CupertinoColors.activeBlue,
+            inactiveColor: CupertinoColors.systemGrey,
+            iconSize: 22,
+            height: 50,
+            onTap: (index) => setState(() => _index = index),
+            items: const [
+              BottomNavigationBarItem(icon: Icon(CupertinoIcons.house_fill), label: 'Home'),
+              BottomNavigationBarItem(icon: Icon(CupertinoIcons.play_circle), label: 'Simulation'),
+              BottomNavigationBarItem(icon: Icon(CupertinoIcons.square_list), label: 'Experiments'),
+              BottomNavigationBarItem(icon: Icon(CupertinoIcons.chart_bar), label: 'Analytics'),
+              BottomNavigationBarItem(icon: Icon(CupertinoIcons.gear), label: 'Settings'),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
 
-class _HomeTab extends StatelessWidget {
-  const _HomeTab({required this.state});
+class _HomePage extends StatefulWidget {
+  const _HomePage({required this.state});
 
   final OverviewState state;
 
   @override
+  State<_HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<_HomePage> {
+  int _building = 0;
+
+  @override
   Widget build(BuildContext context) {
-    final data = state.overview;
-    return _PhonePage(
-      title: 'Building Energy Lab',
-      child: state.loading
-          ? const Center(child: CupertinoActivityIndicator())
-          : data == null || !data.hasResults
-              ? Text(state.error ?? 'not run')
-              : _HomeBody(data: data),
+    final data = widget.state.overview;
+    final names = (data != null && data.buildingNames.isNotEmpty)
+        ? data.buildingNames
+        : const ['Building_1', 'Building_2', 'Building_3'];
+    final selected = names[_building.clamp(0, names.length - 1)];
+    return CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.systemGroupedBackground,
+      child: CustomScrollView(
+        slivers: [
+          const CupertinoSliverNavigationBar(largeTitle: Text('Home')),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _Pill(text: data?.episodeSteps == null ? 'not run' : '${data!.episodeSteps} adım'),
+                      const _Pill(text: 'temsili'),
+                      const _Pill(text: 'canlı sensör yok'),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  CupertinoSlidingSegmentedControl<int>(
+                    groupValue: _building.clamp(0, names.length - 1),
+                    children: {
+                      for (var i = 0; i < names.length; i++) i: Text(names[i], style: const TextStyle(fontSize: 12)),
+                    },
+                    onValueChanged: (value) {
+                      if (value != null) setState(() => _building = value);
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  Text(selected, style: const TextStyle(fontSize: 13, color: CupertinoColors.systemGrey)),
+                  const SizedBox(height: 8),
+                  const AspectRatio(aspectRatio: 1.05, child: CustomPaint(painter: _HousePainter())),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Çizim temsili. Oda sıcaklığı ve batarya doluluğu kayıtta yok; sahte °C ve % yok.',
+                    style: TextStyle(color: CupertinoColors.systemGrey, height: 1.35),
+                  ),
+                  const SizedBox(height: 16),
+                  const Row(
+                    children: [
+                      Icon(CupertinoIcons.play_fill, color: CupertinoColors.systemGrey3),
+                      SizedBox(width: 8),
+                      Icon(CupertinoIcons.pause_fill, color: CupertinoColors.systemGrey3),
+                      SizedBox(width: 12),
+                      Expanded(child: CupertinoSlider(value: 0, onChanged: null)),
+                    ],
+                  ),
+                  const Text('Zaman çizelgesi: not run. Kayıtlı adım serisi yok.'),
+                  const SizedBox(height: 12),
+                  const Text('Bu kayıt gerçek klimayı kontrol etmez.'),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
-class _HomeBody extends StatelessWidget {
-  const _HomeBody({required this.data});
-
-  final SimulationOverview data;
+class _HousePainter extends CustomPainter {
+  const _HousePainter();
 
   @override
-  Widget build(BuildContext context) {
-    final rows = data.scenarios.first.rows.where((row) => row.energyKwh != null).toList();
-    if (rows.isEmpty) {
-      return const Text('not run');
+  void paint(Canvas canvas, Size size) {
+    final front = Paint()..color = const Color(0xFFF7F4EE);
+    final side = Paint()..color = const Color(0xFFE4DDD2);
+    final roof = Paint()..color = const Color(0xFFD8CFC2);
+    final line = Paint()
+      ..color = const Color(0xFFC8BEB0)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    final glass = Paint()..color = const Color(0xFFD5E2EA);
+    final w = size.width;
+    final h = size.height;
+    final frontRect = RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.16, h * 0.28, w * 0.5, h * 0.5), const Radius.circular(6));
+    final sidePath = Path()
+      ..moveTo(w * 0.66, h * 0.28)
+      ..lineTo(w * 0.84, h * 0.36)
+      ..lineTo(w * 0.84, h * 0.82)
+      ..lineTo(w * 0.66, h * 0.78)
+      ..close();
+    final roofPath = Path()
+      ..moveTo(w * 0.12, h * 0.3)
+      ..lineTo(w * 0.41, h * 0.12)
+      ..lineTo(w * 0.7, h * 0.22)
+      ..lineTo(w * 0.86, h * 0.32)
+      ..lineTo(w * 0.66, h * 0.28)
+      ..lineTo(w * 0.16, h * 0.28)
+      ..close();
+    canvas.drawPath(roofPath, roof);
+    canvas.drawPath(roofPath, line);
+    canvas.drawRRect(frontRect, front);
+    canvas.drawRRect(frontRect, line);
+    canvas.drawPath(sidePath, side);
+    canvas.drawPath(sidePath, line);
+    for (var row = 0; row < 2; row++) {
+      for (var col = 0; col < 3; col++) {
+        final rect = RRect.fromRectAndRadius(
+          Rect.fromLTWH(w * (0.22 + col * 0.14), h * (0.36 + row * 0.18), w * 0.08, h * 0.1),
+          const Radius.circular(2),
+        );
+        canvas.drawRRect(rect, glass);
+        canvas.drawRRect(rect, line);
+      }
     }
-    rows.sort((a, b) => a.energyKwh!.compareTo(b.energyKwh!));
-    final least = rows.first;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text('Simülasyon sonuçları'),
-        const SizedBox(height: 8),
-        Text('${data.episodeSteps ?? 'not run'} simülasyon adımı. Bu kayıt gerçek klimayı kontrol etmez.'),
-        const SizedBox(height: 12),
-        const _BuildingSketch(),
-        const SizedBox(height: 12),
-        _Card(
-          title: _label(least.id),
-          body: 'Elektrik: ${_kwh(least.energyKwh!)}. Düşük elektrik, oda hedefteyse iyidir.',
-        ),
-        const SizedBox(height: 8),
-        _Card(
-          title: 'Hedef sıcaklık',
-          body: 'Hedefin dışında: ${_pct(least.violationRate)}. Bu iki sayı ayrı ayrıdır.',
-        ),
-        const SizedBox(height: 8),
-        const Text('Belirsizlik filtresi güvenlik kanıtı değildir.'),
-      ],
-    );
+    final label = TextPainter(
+      text: const TextSpan(text: 'temsili', style: TextStyle(color: Color(0xFF8A8175), fontSize: 13)),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    label.paint(canvas, Offset(w * 0.16, h * 0.84));
   }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-class _BuildingTab extends StatelessWidget {
-  const _BuildingTab({required this.state});
+class _SimulationPage extends StatelessWidget {
+  const _SimulationPage({required this.state});
 
   final OverviewState state;
 
   @override
   Widget build(BuildContext context) {
-    final names = state.overview?.buildingNames ?? const <String>[];
-    return _PhonePage(
-      title: 'Üç bina',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const _BuildingSketch(),
-          const SizedBox(height: 12),
-          Text(names.isEmpty ? 'Bina adları: not run' : names.join(', ')),
-          const SizedBox(height: 8),
-          const Text('Çizim süstür. Canlı model değildir. Sensör bağlı değildir.'),
+    final rows = _rows(state.overview);
+    return CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.systemGroupedBackground,
+      child: CustomScrollView(
+        slivers: [
+          const CupertinoSliverNavigationBar(largeTitle: Text('Simulation')),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: rows.isEmpty
+                  ? const Text('not run')
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('En az elektrik kazanan değildir. İki sayı ayrıdır.'),
+                        const SizedBox(height: 12),
+                        for (final row in rows)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: _Fact(
+                              title: _label(row.id),
+                              body: 'Elektrik ${_kwh(row.energyKwh)}. Hedefin dışında ${_pct(row.violationRate)}.',
+                            ),
+                          ),
+                        const Text('Belirsizlik filtresi güvenlik kanıtı değildir.'),
+                      ],
+                    ),
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-class _AnalyticsTab extends StatelessWidget {
-  const _AnalyticsTab({required this.state});
-
-  final OverviewState state;
+class _ExperimentsPage extends StatefulWidget {
+  const _ExperimentsPage();
 
   @override
-  Widget build(BuildContext context) {
-    final rows = state.overview?.scenarios
-            .expand((scenario) => scenario.rows)
-            .where((row) => row.energyKwh != null && row.violationRate != null)
-            .toList() ??
-        const <OverviewRow>[];
-    final front = _pareto(rows);
-    return _PhonePage(
-      title: 'Analiz',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(rows.isEmpty ? 'Grafik: not run' : 'Kayıtlı ${rows.length} nokta. Yeni ölçüm yok.'),
-          const SizedBox(height: 8),
-          if (front.isEmpty)
-            const Text('Pareto: not run')
-          else
-            Text('Pareto, kayıtlı elektrik ve sapmadan: ${front.map((row) => _label(row.id)).join(', ')}.'),
-          const SizedBox(height: 8),
-          const Text('Konfor oyu: not run. ASHRAE TSV bu simülasyonun içindeki bir oy değildir.'),
-          const SizedBox(height: 8),
-          const Text('İstatistiksel test: not run.'),
-        ],
-      ),
-    );
-  }
+  State<_ExperimentsPage> createState() => _ExperimentsPageState();
 }
 
-class _LabTab extends StatefulWidget {
-  const _LabTab();
-
-  @override
-  State<_LabTab> createState() => _LabTabState();
-}
-
-class _LabTabState extends State<_LabTab> {
-  List<Map<String, dynamic>> _categories = const [];
-  String _job = 'not run';
-  bool _busy = false;
+class _ExperimentsPageState extends State<_ExperimentsPage> {
+  String _body = 'not run';
 
   Future<void> _load() async {
     try {
       final response = await Dio(BaseOptions(baseUrl: ApiConstants.baseUrl)).get<Map<String, dynamic>>('/api/lab/categories');
       final raw = response.data?['categories'];
-      if (raw is List) {
-        setState(() {
-          _categories = [for (final item in raw) if (item is Map) Map<String, dynamic>.from(item)];
-        });
+      if (raw is! List || raw.isEmpty) {
+        setState(() => _body = 'not run');
+        return;
       }
-    } catch (_) {
-      setState(() => _job = 'not run');
-    }
-  }
-
-  Future<void> _start() async {
-    setState(() => _busy = true);
-    try {
-      final response = await Dio(BaseOptions(baseUrl: ApiConstants.baseUrl)).post<Map<String, dynamic>>(
-        '/api/training/start',
-        data: {'script': 'phase6_train'},
-      );
-      final status = response.data?['status']?.toString() ?? 'not run';
-      setState(() => _job = status == 'completed' ? 'not run' : status);
-    } catch (_) {
-      setState(() => _job = 'not run');
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
+      final lines = <String>[];
+      for (final item in raw) {
+        if (item is Map) {
+          lines.add('${item['id']} ${item['title'] ?? ''}: ${item['status'] ?? 'not run'}');
+        }
       }
+      setState(() => _body = lines.join('\n'));
+    } catch (_) {
+      setState(() => _body = 'not run');
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return _PhonePage(
-      title: 'Deney',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CupertinoButton.filled(
-            onPressed: _busy ? null : _start,
-            child: Text(_busy ? 'Bakılıyor' : 'Kısa iş başlat'),
-          ),
-          CupertinoButton(onPressed: _load, child: const Text('Kategorileri getir')),
-          const SizedBox(height: 8),
-          Text('İş durumu: $_job. Tamamlandı yazısı, metrics.json yazılmadan çıkmaz.'),
-          const SizedBox(height: 12),
-          for (final item in _categories)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: _Card(
-                title: '${item['id']} ${item['title'] ?? ''}',
-                body: '${item['status'] ?? 'not run'}. ${item['reason'] ?? ''}',
+    return CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.systemGroupedBackground,
+      child: CustomScrollView(
+        slivers: [
+          const CupertinoSliverNavigationBar(largeTitle: Text('Experiments')),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CupertinoButton.filled(onPressed: _load, child: const Text('Kayıtlı kategoriler')),
+                  const SizedBox(height: 12),
+                  Text(_body),
+                  const SizedBox(height: 12),
+                  const Text('Yeni bir bölüm bu ekrandan koşulmaz. metrics.json yazılmadan tamamlandı denmez.'),
+                ],
               ),
             ),
+          ),
         ],
       ),
     );
   }
 }
 
-class _MethodTab extends StatelessWidget {
-  const _MethodTab();
+class _AnalyticsPage extends StatelessWidget {
+  const _AnalyticsPage({required this.state});
+
+  final OverviewState state;
 
   @override
   Widget build(BuildContext context) {
-    return const _PhonePage(
-      title: 'Yöntem',
-      child: Text(
-        'Karşılaştırma kayıtları phase5, phase6 ve phase7 dosyalarındadır. '
-        'MAPPO: not run. İstatistiksel test: not run. '
-        'Filtre resmi bir güvenlik kanıtı değildir. En az elektrik kazanan ilan edilmez.',
-      ),
-    );
-  }
-}
-
-class _PhonePage extends StatelessWidget {
-  const _PhonePage({required this.title, required this.child});
-
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
-    final background = dark ? const Color(0xFF000000) : const Color(0xFFF2F2F7);
-    final foreground = dark ? CupertinoColors.white : CupertinoColors.black;
+    final rows = _rows(state.overview).where((row) => row.energyKwh != null && row.violationRate != null).toList();
+    final front = _pareto(rows);
     return CupertinoPageScaffold(
-      backgroundColor: background,
-      navigationBar: CupertinoNavigationBar(
-        middle: Text(title),
-        backgroundColor: background.withValues(alpha: 0.9),
-      ),
-      child: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 393),
-            child: ListView(
+      backgroundColor: CupertinoColors.systemGroupedBackground,
+      child: CustomScrollView(
+        slivers: [
+          const CupertinoSliverNavigationBar(largeTitle: Text('Analytics')),
+          SliverToBoxAdapter(
+            child: Padding(
               padding: const EdgeInsets.all(16),
-              children: [
-                DefaultTextStyle(
-                  style: TextStyle(color: foreground, fontSize: 16, height: 1.35),
-                  child: child,
-                ),
-              ],
+              child: rows.isEmpty
+                  ? const Text('not run')
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Kayıtlı ${rows.length} nokta.'),
+                        const SizedBox(height: 8),
+                        Text(front.isEmpty ? 'Pareto: not run' : 'Pareto: ${front.map((row) => _label(row.id)).join(', ')}.'),
+                        const SizedBox(height: 8),
+                        const Text('İstatistiksel test: not run.'),
+                      ],
+                    ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
 }
 
-class _Card extends StatelessWidget {
-  const _Card({required this.title, required this.body});
+class _SettingsPage extends StatelessWidget {
+  const _SettingsPage();
+
+  @override
+  Widget build(BuildContext context) {
+    return const CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.systemGroupedBackground,
+      child: CustomScrollView(
+        slivers: [
+          CupertinoSliverNavigationBar(largeTitle: Text('Settings')),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: Text(
+                'MAPPO: not run. İstatistiksel test: not run. '
+                'Filtre güvenlik kanıtı değildir. Simülasyon saati duvar saati değildir.',
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: CupertinoColors.systemBackground,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(text, style: const TextStyle(fontSize: 13)),
+    );
+  }
+}
+
+class _Fact extends StatelessWidget {
+  const _Fact({required this.title, required this.body});
 
   final String title;
   final String body;
 
   @override
   Widget build(BuildContext context) {
-    final dark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: dark ? const Color(0xFF1C1C1E) : CupertinoColors.white,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: CupertinoColors.systemBackground, borderRadius: BorderRadius.circular(12)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
           Text(body),
         ],
@@ -315,38 +395,13 @@ class _Card extends StatelessWidget {
   }
 }
 
-class _BuildingSketch extends StatelessWidget {
-  const _BuildingSketch();
-
-  @override
-  Widget build(BuildContext context) {
-    return const SizedBox(height: 120, width: double.infinity, child: CustomPaint(painter: _BlocksPainter()));
-  }
-}
-
-class _BlocksPainter extends CustomPainter {
-  const _BlocksPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = const Color(0xFF8E8E93);
-    final widths = [size.width * 0.22, size.width * 0.28, size.width * 0.18];
-    final heights = [size.height * 0.55, size.height * 0.8, size.height * 0.45];
-    var x = 16.0;
-    for (var i = 0; i < 3; i++) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(x, size.height - heights[i], widths[i], heights[i]),
-          const Radius.circular(6),
-        ),
-        paint,
+List<OverviewRow> _rows(SimulationOverview? data) {
+  if (data == null || !data.hasResults) return const [];
+  final scenario = data.scenarios.cast<OverviewScenario?>().firstWhere(
+        (item) => item!.id == 'nominal',
+        orElse: () => data.scenarios.first,
       );
-      x += widths[i] + 12;
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  return scenario?.rows.where((row) => row.energyKwh != null).toList() ?? const [];
 }
 
 List<OverviewRow> _pareto(List<OverviewRow> rows) {
@@ -367,30 +422,27 @@ String _label(String id) {
     'basic_rbc' => 'Sabit kural',
     'comfort_price_rbc' => 'Fiyat kuralı',
     'random' => 'Rastgele',
-    'independent_sac' => 'Ayrı SAC',
-    'fixed_constraint_independent_sac' => 'Sınırlı SAC',
-    'central_sac' => 'Merkezi SAC',
-    'ctde_ppo' => 'Paylaşılan PPO',
-    'proposed_ctde_ppo_heuristic_filter' => 'Filtreli PPO',
+    'independent_sac' => 'Ayrı öğrenen',
+    'fixed_constraint_independent_sac' => 'Sınırlı öğrenen',
+    'central_sac' => 'Tek model',
+    'ctde_ppo' => 'Ortak model',
+    'proposed_ctde_ppo_heuristic_filter' => 'Filtreli model',
     _ => id,
   };
 }
 
-String _kwh(double value) {
+String _kwh(double? value) {
+  if (value == null) return 'not run';
   final digits = value.round().toString();
   final buffer = StringBuffer();
   for (var i = 0; i < digits.length; i++) {
-    if (i > 0 && (digits.length - i) % 3 == 0) {
-      buffer.write('.');
-    }
+    if (i > 0 && (digits.length - i) % 3 == 0) buffer.write('.');
     buffer.write(digits[i]);
   }
   return '$buffer kWh';
 }
 
 String _pct(double? rate) {
-  if (rate == null) {
-    return 'not run';
-  }
+  if (rate == null) return 'not run';
   return '%${(rate * 100).toStringAsFixed(1).replaceAll('.', ',')}';
 }

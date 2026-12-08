@@ -7,10 +7,9 @@ class SmartBuildingApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final brightness = WidgetsBinding.instance.platformDispatcher.platformBrightness;
     return CupertinoApp(
       title: 'Building Energy Lab',
-      theme: CupertinoThemeData(brightness: brightness),
+      theme: const CupertinoThemeData(brightness: Brightness.light),
       home: const BuildingEnergyLab(),
       debugShowCheckedModeBanner: false,
     );
