@@ -34,4 +34,4 @@ app.include_router(product.router)
 @app.get("/", include_in_schema=False)
 def home() -> FileResponse:
     page = Path(__file__).resolve().parent / "static" / "index.html"
-    return FileResponse(page, media_type="text/html")
+    return FileResponse(page, media_type="text/html", headers={"Cache-Control": "no-store"})

@@ -6,114 +6,165 @@
   <title>Building Energy Lab</title>
   <style>
     :root {
-      color-scheme: light dark;
-      --bg: #f2f2f7;
-      --card: #ffffff;
-      --ink: #111111;
-      --muted: #6e6e73;
-      --line: #e5e5ea;
-      --bar: rgba(242, 242, 247, 0.92);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #000000;
-        --card: #1c1c1e;
-        --ink: #f5f5f7;
-        --muted: #98989d;
-        --line: #2c2c2e;
-        --bar: rgba(0, 0, 0, 0.92);
-      }
+      --olive: #2c3424;
+      --screen: #f6f3ea;
+      --ink: #1c2416;
+      --muted: #6d7564;
+      --card: rgba(255, 255, 255, 0.72);
+      --yellow: #f0d15a;
+      --green: #7ea36a;
     }
     * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
     body {
-      margin: 0;
-      background: var(--bg);
+      background: var(--olive);
       color: var(--ink);
       font-family: "Segoe UI", sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 28px 12px;
     }
     .phone {
       width: min(100%, 393px);
-      margin: 0 auto;
-      min-height: 100vh;
+      min-height: 780px;
+      background:
+        radial-gradient(120% 70% at 50% -10%, #ffffff 0%, rgba(255,255,255,0) 55%),
+        linear-gradient(180deg, #fbfaf6 0%, #e4edd8 100%);
+      border-radius: 36px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.28);
       display: flex;
       flex-direction: column;
+      overflow: hidden;
+      position: relative;
     }
-    header, .tabs {
-      position: sticky;
-      background: var(--bar);
-      backdrop-filter: blur(12px);
-    }
-    header { top: 0; padding: 18px 16px 8px; }
-    header h1 { margin: 0; font-size: 22px; font-weight: 650; }
-    header p { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
-    main { flex: 1; padding: 8px 16px 88px; }
-    .tabs {
-      bottom: 0;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      border-top: 1px solid var(--line);
-    }
-    .tabs button {
-      border: 0;
-      background: transparent;
+    header { padding: 28px 24px 8px; }
+    header p { margin: 0; color: var(--muted); font-size: 13px; letter-spacing: 0.04em; }
+    header h1 { margin: 8px 0 0; font-size: 40px; font-weight: 600; letter-spacing: -0.03em; }
+    .pill {
+      display: inline-flex;
+      margin-top: 16px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.7);
       color: var(--muted);
-      font: inherit;
-      font-size: 12px;
-      padding: 10px 0 14px;
-      cursor: pointer;
+      font-size: 14px;
     }
-    .tabs button[aria-current="page"] { color: var(--ink); font-weight: 650; }
+    main { flex: 1; padding: 8px 20px 108px; }
+    .screen { display: none; }
+    .screen.on { display: block; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
     .card {
       background: var(--card);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 10px;
+      border-radius: 22px;
+      padding: 18px 16px 16px;
+      min-height: 128px;
+      box-shadow: 0 8px 24px rgba(60, 70, 40, 0.06);
     }
-    .card b { display: block; font-size: 22px; margin: 4px 0; }
-    .muted { color: var(--muted); font-size: 13px; line-height: 1.4; }
-    svg { width: 100%; height: 140px; display: block; }
-    .panel { display: none; }
-    .panel.active { display: block; }
-    button.action {
-      width: 100%;
+    .card span, .sheet span, .used span { display: block; color: var(--muted); font-size: 13px; }
+    .card strong, .used strong { display: block; margin-top: 10px; font-size: 28px; font-weight: 600; letter-spacing: -0.03em; }
+    .card em { display: block; margin-top: 8px; font-style: normal; color: var(--muted); font-size: 13px; line-height: 1.35; }
+    .wide { grid-column: 1 / -1; min-height: 0; }
+    .stage {
+      height: 280px;
+      border-radius: 28px;
+      background: linear-gradient(180deg, #f7f4ec, #d5e3c8);
+      position: relative;
+      overflow: hidden;
+    }
+    .stage svg { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 180px; }
+    .callout {
+      position: absolute;
+      left: 20px;
+      top: 20px;
+      background: rgba(255,255,255,0.86);
+      border-radius: 18px;
+      padding: 12px 14px;
+      min-width: 140px;
+    }
+    .callout b { display: block; font-size: 22px; margin-top: 2px; }
+    .sheet {
+      margin-top: -28px;
+      background: rgba(255,255,255,0.88);
+      border-radius: 28px 28px 0 0;
+      padding: 22px 18px 8px;
+    }
+    .sheet h2 { margin: 0 0 8px; font-size: 22px; font-weight: 600; }
+    .sheet p { margin: 0 0 10px; color: var(--muted); line-height: 1.45; }
+    .seg { display: flex; gap: 8px; margin: 12px 0 18px; }
+    .seg button, .tabs button {
       border: 0;
-      border-radius: 12px;
-      padding: 12px;
+      background: transparent;
       font: inherit;
-      font-weight: 650;
-      background: #007aff;
-      color: white;
       cursor: pointer;
     }
+    .seg button {
+      padding: 8px 14px;
+      border-radius: 999px;
+      color: var(--muted);
+    }
+    .seg button[aria-pressed="true"] { background: #1c2416; color: white; }
+    .bars { display: flex; align-items: flex-end; gap: 8px; height: 180px; padding: 8px 4px 0; }
+    .bars i {
+      flex: 1;
+      display: block;
+      background: linear-gradient(180deg, #b7d7a4, #6f9a5c);
+      border-radius: 10px 10px 4px 4px;
+      min-height: 8px;
+    }
+    .legend { margin: 10px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .used { margin-top: 16px; }
+    .tabs {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--yellow);
+      border-radius: 22px;
+      padding: 6px;
+    }
+    .tabs button { padding: 12px 0; border-radius: 16px; color: #3a3414; font-size: 15px; }
+    .tabs button[aria-current="page"] { background: rgba(255,255,255,0.55); font-weight: 650; }
+    .note { margin: 14px 4px 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
   </style>
 </head>
 <body>
   <div class="phone">
     <header>
-      <h1>Building Energy Lab</h1>
-      <p>Gerçek klimayı açmaz. Sayılar <code>/api/overview</code> kaydındandır. Bu kayıt ne diyor? Eksik değer not run kalır.</p>
+      <p>Building Energy Lab</p>
+      <h1 id="title">Evim</h1>
+      <div class="pill" id="pill">Hava yok</div>
     </header>
     <main>
-      <section id="home" class="panel active"></section>
-      <section id="building" class="panel"></section>
-      <section id="analytics" class="panel"></section>
-      <section id="lab" class="panel">
-        <button class="action" id="start" type="button">Kısa iş başlat</button>
-        <p class="muted" id="job">İş durumu: not run. Tamamlandı yazısı, metrics.json yazılmadan çıkmaz.</p>
-        <div id="categories"></div>
+      <section id="home" class="screen on">
+        <div class="grid" id="home-cards"></div>
+        <p class="note">Gerçek klimayı açmaz. Sayılar /api/overview kaydındandır. Olmayan kart yok yazar.</p>
       </section>
-      <section id="method" class="panel">
-        <div class="card">
-          <p>Kayıtlar phase5, phase6 ve phase7 dosyalarındadır. MAPPO: not run. İstatistiksel test: not run. Filtre güvenlik kanıtı değildir. En az elektrik kazanan ilan edilmez.</p>
+      <section id="building" class="screen">
+        <div class="stage">
+          <svg viewBox="0 0 360 180" aria-hidden="true">
+            <rect x="36" y="40" width="78" height="140" rx="10" fill="#8ea384"/>
+            <rect x="132" y="8" width="96" height="172" rx="12" fill="#6f8b66"/>
+            <rect x="246" y="58" width="74" height="122" rx="10" fill="#a3b79a"/>
+          </svg>
+          <div class="callout"><span>Batarya</span><b>yok</b></div>
         </div>
+        <div class="sheet" id="sheet"></div>
+      </section>
+      <section id="analytics" class="screen">
+        <div class="seg" id="range">
+          <button type="button" data-range="kayit" aria-pressed="true">Kayıt</button>
+          <button type="button" data-range="ay">Ay</button>
+          <button type="button" data-range="yil">Yıl</button>
+        </div>
+        <div id="chart"></div>
       </section>
     </main>
-    <nav class="tabs" aria-label="Bölümler">
-      <button type="button" data-panel="home" aria-current="page">Ana</button>
-      <button type="button" data-panel="building">Bina</button>
-      <button type="button" data-panel="analytics">Analiz</button>
-      <button type="button" data-panel="lab">Lab</button>
-      <button type="button" data-panel="method">Yöntem</button>
+    <nav class="tabs" aria-label="Ekranlar">
+      <button type="button" data-screen="home" aria-current="page">Ana</button>
+      <button type="button" data-screen="building">Bina</button>
+      <button type="button" data-screen="analytics">Analiz</button>
     </nav>
   </div>
   <script>
@@ -122,11 +173,11 @@
       basic_rbc: "Sabit kural",
       comfort_price_rbc: "Fiyat kuralı",
       random: "Rastgele",
-      independent_sac: "Ayrı SAC",
-      fixed_constraint_independent_sac: "Sınırlı SAC",
-      central_sac: "Merkezi SAC",
-      ctde_ppo: "Paylaşılan PPO",
-      proposed_ctde_ppo_heuristic_filter: "Filtreli PPO"
+      independent_sac: "Ayrı öğrenen",
+      fixed_constraint_independent_sac: "Sınırlı öğrenen",
+      central_sac: "Tek model",
+      ctde_ppo: "Ortak model",
+      proposed_ctde_ppo_heuristic_filter: "Filtreli model"
     };
     const label = (id) => names[id] || id;
     const group = (n) => {
@@ -136,104 +187,76 @@
         if (i && (digits.length - i) % 3 === 0) out += ".";
         out += digits[i];
       }
-      return (n < 0 ? "-" : "") + out;
+      return (n < 0 ? "−" : "") + out;
     };
-    const kwh = (v) => v == null ? "not run" : group(v) + " kWh";
-    const pct = (r) => r == null ? "not run" : "%" + (r * 100).toFixed(1).replace(".", ",");
+    const kwh = (v) => v == null ? "yok" : group(v) + " kWh";
+    const pct = (r) => r == null ? "yok" : "%" + (r * 100).toFixed(1).replace(".", ",");
 
+    const title = document.getElementById("title");
+    const pill = document.getElementById("pill");
     document.querySelectorAll(".tabs button").forEach((button) => {
       button.onclick = () => {
-        document.querySelectorAll(".panel").forEach((panel) => panel.classList.remove("active"));
+        document.querySelectorAll(".screen").forEach((screen) => screen.classList.remove("on"));
         document.querySelectorAll(".tabs button").forEach((item) => item.removeAttribute("aria-current"));
-        document.getElementById(button.dataset.panel).classList.add("active");
+        document.getElementById(button.dataset.screen).classList.add("on");
         button.setAttribute("aria-current", "page");
-        if (button.dataset.panel === "lab") loadCategories();
+        title.textContent = button.dataset.screen === "home" ? "Evim" : button.textContent;
+        pill.textContent = button.dataset.screen === "analytics" ? "Canlı ölçüm yok" : "Hava yok";
       };
     });
 
-    function sketch() {
-      return `<svg viewBox="0 0 360 140" aria-label="Üç bloklu süs çizim">
-        <rect x="24" y="50" width="80" height="80" rx="8" fill="#8e8e93"/>
-        <rect x="120" y="20" width="100" height="110" rx="8" fill="#8e8e93"/>
-        <rect x="236" y="64" width="70" height="66" rx="8" fill="#8e8e93"/>
-      </svg>`;
+    let rows = [];
+    let steps = null;
+    let buildingNames = [];
+
+    function drawChart(range) {
+      const chart = document.getElementById("chart");
+      if (range !== "kayit") {
+        chart.innerHTML = `<div class="card wide"><span>${range === "ay" ? "Ay" : "Yıl"}</span><strong>yok</strong><em>Kayıtta gün, ay veya yıl serisi yok.</em></div>`;
+        return;
+      }
+      const scored = rows.filter((row) => row.district_energy_kwh != null);
+      if (!scored.length) {
+        chart.innerHTML = `<div class="card wide"><span>Kullanılan elektrik</span><strong>yok</strong></div>`;
+        return;
+      }
+      const max = Math.max(...scored.map((row) => row.district_energy_kwh));
+      const least = scored.reduce((a, b) => a.district_energy_kwh <= b.district_energy_kwh ? a : b);
+      chart.innerHTML = `
+        <div class="bars">${scored.map((row) => `<i style="height:${Math.max(8, (row.district_energy_kwh / max) * 100)}%" title="${label(row.id)}"></i>`).join("")}</div>
+        <p class="legend">${scored.map((row) => label(row.id)).join(" · ")}</p>
+        <article class="card used"><span>Kullanılan elektrik</span><strong>${kwh(least.district_energy_kwh)}</strong><em>${label(least.id)}. Bu kayıt ne diyor? Düşük elektrik, oda hedefteyse iyidir. Hedefin dışında: ${pct(least.mean_setpoint_violation_rate)}.</em></article>`;
     }
 
-    function pareto(rows) {
-      return rows.filter((row) => !rows.some((other) =>
-        other !== row &&
-        other.district_energy_kwh <= row.district_energy_kwh &&
-        other.mean_setpoint_violation_rate <= row.mean_setpoint_violation_rate &&
-        (other.district_energy_kwh < row.district_energy_kwh || other.mean_setpoint_violation_rate < row.mean_setpoint_violation_rate)
-      ));
-    }
+    document.getElementById("range").onclick = (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      document.querySelectorAll("#range button").forEach((item) => item.removeAttribute("aria-pressed"));
+      button.setAttribute("aria-pressed", "true");
+      drawChart(button.dataset.range);
+    };
 
     fetch("/api/overview").then((response) => response.json()).then((data) => {
-      const home = document.getElementById("home");
-      const building = document.getElementById("building");
-      const analytics = document.getElementById("analytics");
-      if (!data || data.status === "not run" || !(data.scenarios || []).length) {
-        home.innerHTML = "<p>not run</p>";
-        building.innerHTML = "<p>not run</p>";
-        analytics.innerHTML = "<p>Pareto: not run</p>";
-        return;
-      }
-      const scenario = data.scenarios.find((item) => item.id === "nominal") || data.scenarios[0];
-      const rows = (scenario.rows || []).filter((row) => row.district_energy_kwh != null);
-      if (!rows.length) {
-        home.innerHTML = "<p>not run</p>";
-        return;
-      }
-      const least = rows.reduce((a, b) => a.district_energy_kwh <= b.district_energy_kwh ? a : b);
-      const namesOnFile = (data.building_names || []).join(", ");
-      home.innerHTML = `
-        <p class="muted">${data.episode_steps == null ? "not run" : data.episode_steps} simülasyon adımı. Bu kayıt gerçek klimayı kontrol etmez.</p>
-        ${sketch()}
-        <article class="card"><span class="muted">Elektrik</span><b>${kwh(least.district_energy_kwh)}</b><span class="muted">${label(least.id)}. Düşük elektrik, oda hedefteyse iyidir.</span></article>
-        <article class="card"><span class="muted">Hedef sıcaklık</span><b>${pct(least.mean_setpoint_violation_rate)}</b><span class="muted">Hedefin dışında. Bu iki sayı ayrı ayrıdır.</span></article>
-        <p class="muted">Belirsizlik filtresi güvenlik kanıtı değildir.</p>`;
-      building.innerHTML = `${sketch()}<p>${namesOnFile || "Bina adları: not run"}</p><p class="muted">Çizim süstür. Canlı model değildir. Sensör bağlı değildir.</p>`;
-      const scored = rows.filter((row) => row.mean_setpoint_violation_rate != null);
-      const front = pareto(scored);
-      analytics.innerHTML = `
-        <p>Kayıtlı ${scored.length} nokta. Yeni ölçüm yok.</p>
-        <p>${front.length ? "Pareto, kayıtlı elektrik ve sapmadan: " + front.map((row) => label(row.id)).join(", ") + "." : "Pareto: not run"}</p>
-        <p class="muted">Konfor oyu: not run. ASHRAE TSV bu simülasyonun içindeki bir oy değildir.</p>
-        <p class="muted">İstatistiksel test: not run.</p>`;
+      const scenario = (data.scenarios || []).find((item) => item.id === "nominal") || (data.scenarios || [])[0];
+      rows = scenario ? (scenario.rows || []).filter((row) => row.status !== "not run") : [];
+      steps = data.episode_steps;
+      buildingNames = data.building_names || [];
+      const withEnergy = rows.filter((row) => row.district_energy_kwh != null);
+      const least = withEnergy.length ? withEnergy.reduce((a, b) => a.district_energy_kwh <= b.district_energy_kwh ? a : b) : null;
+      document.getElementById("home-cards").innerHTML = `
+        <article class="card"><span>Şebeke</span><strong>${least ? kwh(least.district_energy_kwh) : "yok"}</strong><em>${least ? label(least.id) + ". Kayıtlı toplam, anlık güç değil." : "not run"}</em></article>
+        <article class="card"><span>İnverter</span><strong>yok</strong><em>Kayıtta inverter yok.</em></article>
+        <article class="card"><span>Batarya</span><strong>yok</strong><em>Doluluk kaydı yok.</em></article>
+        <article class="card"><span>Güneş</span><strong>yok</strong><em>Üretim kaydı yok.</em></article>`;
+      document.getElementById("sheet").innerHTML = `
+        <h2>${buildingNames.length ? buildingNames.join(", ") : "Üç bina"}</h2>
+        <p>Bu kayıt ne diyor? ${steps == null ? "Süre yok." : steps + " simülasyon adımı."} Fotoğraf yok. Çizim süstür.</p>
+        <p>${least ? "Elektrik " + kwh(least.district_energy_kwh) + ". Hedefin dışında " + pct(least.mean_setpoint_violation_rate) + ". İki sayı ayrıdır." : "not run"}</p>
+        <p>Filtre güvenlik kanıtı değildir. En az elektrik kazanan değildir.</p>`;
+      drawChart("kayit");
     }).catch(() => {
-      document.getElementById("home").innerHTML = "<p>not run</p>";
+      document.getElementById("home-cards").innerHTML = `<article class="card wide"><span>Kayıt</span><strong>not run</strong></article>`;
     });
-
-    function loadCategories() {
-      const box = document.getElementById("categories");
-      if (box.dataset.loaded) return;
-      box.dataset.loaded = "1";
-      fetch("/api/lab/categories").then((response) => response.json()).then((payload) => {
-        const items = payload.categories || [];
-        box.innerHTML = items.map((item) =>
-          `<article class="card"><b style="font-size:16px">${item.id} ${item.title || ""}</b><span class="muted">${item.status || "not run"}. ${item.reason || ""}</span></article>`
-        ).join("");
-      }).catch(() => {
-        box.innerHTML = "<p>not run</p>";
-      });
-    }
-
-    document.getElementById("start").onclick = async () => {
-      const job = document.getElementById("job");
-      job.textContent = "İş durumu: bakılıyor";
-      try {
-        const response = await fetch("/api/training/start", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ script: "phase6_train" })
-        });
-        const payload = await response.json();
-        const status = payload.status || (payload.detail && payload.detail.status) || "not run";
-        job.textContent = "İş durumu: " + (status === "completed" ? "not run" : status) + ". Tamamlandı yazısı, metrics.json yazılmadan çıkmaz.";
-      } catch (error) {
-        job.textContent = "İş durumu: not run";
-      }
-    };
   </script>
 </body>
 </html>
