@@ -83,6 +83,7 @@ def test_home_page_is_the_results_screen() -> None:
     assert "text/html" in response.headers["content-type"]
     assert "Gerçek klimayı açmaz" in response.text
     assert "Bu kayıt ne diyor?" in response.text
+    assert "not run" in response.text
     assert "/api/overview" in response.text
 
 

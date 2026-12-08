@@ -3,97 +3,161 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Üç binanın kaydı</title>
+  <title>Bina ikizi</title>
   <style>
     :root {
-      --ink: #1d1d1f;
-      --muted: #6e6e73;
-      --line: #d2d2d7;
-      --bg: #f5f5f7;
-      --card: #fff;
-      --blue: #0071e3;
+      --bg: #0e141b;
+      --panel: #17202a;
+      --ink: #f4f7fb;
+      --muted: #9aa6b2;
+      --line: #2a3846;
+      --blue: #3d9cf0;
+      --amber: #e2b15a;
     }
     * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
     body {
-      margin: 0;
+      display: grid;
+      grid-template-rows: 52px 1fr 72px;
       background: var(--bg);
       color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: "Segoe UI", sans-serif;
     }
-    main { max-width: 880px; margin: 0 auto; padding: 40px 20px 64px; }
-    h1 { font-size: 40px; line-height: 1.1; margin: 0 0 12px; font-weight: 700; }
-    .lead { font-size: 19px; line-height: 1.45; margin: 0 0 8px; }
-    .quiet { color: var(--muted); font-size: 15px; line-height: 1.45; margin: 0; }
-    .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 28px 0 8px; }
-    .choices button {
-      text-align: left;
-      border: 1px solid var(--line);
-      background: var(--card);
+    header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    header h1 { font-size: 16px; font-weight: 650; margin: 0; }
+    header p { margin: 0; color: var(--muted); font-size: 13px; }
+    .workspace {
+      display: grid;
+      grid-template-columns: 72px 280px minmax(280px, 1fr) 280px;
+      min-height: 0;
+    }
+    nav {
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding-top: 16px;
+    }
+    nav button {
+      width: 44px;
+      height: 44px;
       border-radius: 12px;
-      padding: 14px 16px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 18px;
+    }
+    nav button[aria-current="page"] { background: #243140; color: var(--ink); }
+    aside, .stage { min-height: 0; overflow: auto; padding: 16px; }
+    aside { border-right: 1px solid var(--line); }
+    aside.right { border-right: 0; border-left: 1px solid var(--line); }
+    h2 { margin: 0 0 8px; font-size: 13px; letter-spacing: 0.04em; color: var(--muted); font-weight: 650; }
+    .card, .callout, .strip article {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .card b, .callout b { display: block; font-size: 22px; margin-top: 4px; }
+    .card span, .callout span, .muted { color: var(--muted); font-size: 13px; line-height: 1.4; }
+    .stage { position: relative; }
+    .building { width: min(100%, 420px); margin: 12px auto; display: block; }
+    .callouts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .choices button {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 10px;
       font: inherit;
+      font-size: 13px;
       cursor: pointer;
     }
-    .choices button strong { display: block; font-size: 16px; margin-bottom: 4px; }
-    .choices button span { color: var(--muted); font-size: 14px; }
-    .choices button[aria-pressed="true"] { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
-    .answer {
-      margin-top: 22px;
-      background: var(--card);
-      border-radius: 16px;
-      padding: 22px 24px;
+    .choices button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li { padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+    li strong { float: right; font-weight: 650; }
+    footer {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      padding: 10px 16px;
+      border-top: 1px solid var(--line);
     }
-    .answer h2 { margin: 0 0 8px; font-size: 22px; }
-    .answer p { margin: 0; font-size: 17px; line-height: 1.45; }
-    .list { margin-top: 18px; display: grid; gap: 10px; }
-    article {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 18px 20px;
-    }
-    article h3 { margin: 0; font-size: 18px; }
-    article .plain { margin: 6px 0 14px; color: var(--muted); font-size: 15px; }
-    .nums { display: flex; gap: 28px; }
-    .nums b { display: block; font-size: 28px; font-weight: 650; letter-spacing: -0.4px; }
-    .nums span { color: var(--muted); font-size: 13px; }
-    .meaning { margin: 12px 0 0; font-size: 15px; }
-    @media (max-width: 700px) {
-      .choices, .nums { grid-template-columns: 1fr; display: grid; }
-      h1 { font-size: 32px; }
+    @media (max-width: 980px) {
+      .workspace { grid-template-columns: 1fr; }
+      footer { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <main>
-    <h1>Üç binanın kaydı</h1>
-    <p class="lead">Gerçek klimayı açmaz. Bu, daha önce yapılmış bir simülasyonun özetidir.</p>
-    <p class="quiet" id="hours"></p>
-    <div class="choices" id="choices"></div>
-    <section class="answer" id="answer">Yükleniyor…</section>
-    <div class="list" id="list"></div>
-  </main>
+  <header>
+    <h1>Bina ikizi</h1>
+    <p>Gerçek klimayı açmaz. Soldaki ve sağdaki sayılar kayıtlı simülasyondandır.</p>
+  </header>
+  <div class="workspace">
+    <nav aria-label="Bölümler">
+      <button type="button" aria-current="page" title="Sonuçlar">⌂</button>
+      <button type="button" disabled title="Canlı sensör yok">℃</button>
+      <button type="button" disabled title="Güvenlik kaydı yok">◌</button>
+    </nav>
+    <aside id="energy">
+      <h2>Elektrik ve klima sonucu</h2>
+      <p class="muted">Yükleniyor…</p>
+    </aside>
+    <section class="stage">
+      <div class="choices" id="choices"></div>
+      <svg class="building" viewBox="0 0 360 280" aria-label="Üç bloklu basit bina çizimi">
+        <rect x="40" y="70" width="90" height="170" rx="4" fill="#243140"/>
+        <rect x="140" y="30" width="90" height="210" rx="4" fill="#2d4154"/>
+        <rect x="240" y="90" width="80" height="150" rx="4" fill="#243140"/>
+        <g fill="#8fb8d6">
+          <rect x="54" y="88" width="16" height="12"/><rect x="78" y="88" width="16" height="12"/>
+          <rect x="54" y="112" width="16" height="12"/><rect x="78" y="112" width="16" height="12"/>
+          <rect x="154" y="48" width="16" height="12"/><rect x="178" y="48" width="16" height="12"/>
+          <rect x="154" y="72" width="16" height="12"/><rect x="178" y="72" width="16" height="12"/>
+          <rect x="154" y="96" width="16" height="12"/><rect x="178" y="96" width="16" height="12"/>
+          <rect x="254" y="108" width="16" height="12"/><rect x="278" y="108" width="16" height="12"/>
+        </g>
+      </svg>
+      <div class="callouts" id="callouts"></div>
+    </section>
+    <aside class="right" id="side">
+      <h2>Kişi sayısı ve maliyet</h2>
+      <p class="muted">Yükleniyor…</p>
+    </aside>
+  </div>
+  <footer id="strip"></footer>
   <script>
-    const methods = {
-      business_as_usual: ["Soğutma kapalı", "Klima hiç çalıştırılmıyor."],
-      basic_rbc: ["Saate göre sabit kural", "Günün saatine bakıp aynı komutu veriyor."],
-      comfort_price_rbc: ["Sıcaklık ve fiyat kuralı", "Oda ısınırsa soğutuyor, elektrik pahalıysa kısmaya bakıyor."],
-      random: ["Rastgele komut", "Ne olacağı önceden belli değil."],
-      independent_sac: ["Her bina kendi öğreniyor", "Üç binanın her birinin ayrı bir modeli var."],
-      central_sac: ["Tek model, üç bina", "Bir model üç binaya birden bakıyor."],
-      ctde_ppo: ["Ortak öğrenen model", "Üç bina aynı modeli paylaşıyor. MAPPO çalıştırılmadı."],
-      fixed_constraint_independent_sac: ["Öğrenen model, sıcaklık sınırıyla", "Oda fazla ısınırsa soğutmayı artırıyor."],
-      proposed_ctde_ppo_heuristic_filter: ["Ortak model, ek kontrolle", "Üstüne bir filtre var. Bu filtre güvenlik kanıtı değildir."]
+    const names = {
+      business_as_usual: "Soğutma kapalı",
+      basic_rbc: "Saat kuralı",
+      comfort_price_rbc: "Sıcaklık ve fiyat kuralı",
+      random: "Rastgele komut",
+      independent_sac: "Her bina kendi öğreniyor",
+      central_sac: "Tek model, üç bina",
+      ctde_ppo: "Ortak öğrenen model",
+      fixed_constraint_independent_sac: "Sıcaklık sınırlı model",
+      proposed_ctde_ppo_heuristic_filter: "Ortak model ve filtre"
     };
-    const situations = [
-      ["nominal", "Normal kayıt", "Sensörler ve klima, kayıttaki gibi."],
-      ["observation_noise", "Sensörler hatalı", "Sıcaklık ve fiyat okumalarına küçük hatalar karışmış."],
-      ["missing_observations", "Bazı ölçümler yok", "Sensör arada susuyor, son bilinen değer kullanılıyor."],
-      ["cooling_actuator_fault", "Klima yarı güçte", "Soğutma komutu veriliyor ama cihaz yarım çalışıyor."]
-    ];
-
+    const situations = {
+      nominal: "Normal kayıt",
+      observation_noise: "Sensörler hatalı",
+      missing_observations: "Bazı ölçümler yok",
+      cooling_actuator_fault: "Klima yarı güçte"
+    };
     const group = (n) => {
       const neg = n < 0;
-      const digits = String(Math.abs(n));
+      const digits = String(Math.abs(Math.round(n)));
       let out = "";
       for (let i = 0; i < digits.length; i++) {
         if (i && (digits.length - i) % 3 === 0) out += ".";
@@ -101,85 +165,66 @@
       }
       return (neg ? "-" : "") + out;
     };
-    const kwhText = (v) => v == null ? "yok" : group(Math.round(v)) + " kWh";
-    const pctText = (r) => r == null ? "yok" : "%" + Math.round(r * 100);
-    const nameOf = (id) => (methods[id] || [id])[0];
-    const meaning = (rate) => {
-      if (rate == null) return "Bu süre ölçülmedi.";
-      const pct = Math.round(rate * 100);
-      if (pct >= 50) return "Odalar zamanın çoğunda hedefin dışındaydı.";
-      if (pct <= 10) return "Odalar çoğu saat hedefteydi.";
-      return "Odalar zaman zaman hedefin dışına çıktı.";
-    };
+    const kwh = (v) => v == null ? "not run" : group(v) + " kWh";
+    const pct = (r) => r == null ? "not run" : "%" + Math.round(r * 100);
+    const kpi = (v) => v == null ? "not run" : Number(v).toFixed(3);
+    const label = (id) => names[id] || id;
 
     let data = null;
     let selected = "nominal";
 
-    function finished(rows) {
-      return rows.filter((row) => row.status !== "not run" && row.district_energy_kwh != null);
+    function rowsOf(scenario) {
+      return (scenario.rows || []).filter((row) => row.status !== "not run" && row.district_energy_kwh != null);
     }
 
     function draw() {
-      const answer = document.getElementById("answer");
-      const list = document.getElementById("list");
+      const energy = document.getElementById("energy");
+      const side = document.getElementById("side");
+      const callouts = document.getElementById("callouts");
       const choices = document.getElementById("choices");
-      if (!data || data.status === "not run" || !data.scenarios || !data.scenarios.length) {
-        answer.textContent = "Kayıtlı sonuç yok. Burada uydurma sayı gösterilmez.";
-        list.innerHTML = "";
-        choices.innerHTML = "";
+      const strip = document.getElementById("strip");
+      if (!data || data.status === "not run" || !(data.scenarios || []).length) {
+        energy.innerHTML = "<h2>Elektrik ve klima sonucu</h2><p class='muted'>Kayıtlı sonuç yok. Uydurma sayı yok.</p>";
         return;
       }
-      const present = new Set(data.scenarios.map((item) => item.id));
-      choices.innerHTML = situations.filter((item) => present.has(item[0])).map((item) =>
-        `<button type="button" data-id="${item[0]}" aria-pressed="${item[0] === selected}"><strong>${item[1]}</strong><span>${item[2]}</span></button>`
+      choices.innerHTML = data.scenarios.map((item) =>
+        `<button type="button" data-id="${item.id}" aria-pressed="${item.id === selected}">${situations[item.id] || item.id}</button>`
       ).join("");
       choices.querySelectorAll("button").forEach((button) => {
         button.onclick = () => { selected = button.dataset.id; draw(); };
       });
       const scenario = data.scenarios.find((item) => item.id === selected) || data.scenarios[0];
       selected = scenario.id;
-      const rows = finished(scenario.rows);
+      const rows = rowsOf(scenario);
       if (!rows.length) {
-        answer.textContent = "Bu durum koşulmadı.";
-        list.innerHTML = "";
+        energy.innerHTML = "<h2>Elektrik ve klima sonucu</h2><p class='muted'>Bu durum koşulmadı.</p>";
         return;
       }
       const lowest = rows.reduce((a, b) => a.district_energy_kwh <= b.district_energy_kwh ? a : b);
       const ranked = rows.filter((row) => row.mean_setpoint_violation_rate != null);
-      const closest = ranked.length ? ranked.reduce((a, b) => a.mean_setpoint_violation_rate <= b.mean_setpoint_violation_rate ? a : b) : null;
-      let story = "En az elektrik: " + nameOf(lowest.id) + ", " + kwhText(lowest.district_energy_kwh) + ".";
-      if (closest && closest.id !== lowest.id) {
-        story += " Odaları hedefe en yakın tutan: " + nameOf(closest.id) + ", zamanın " + pctText(closest.mean_setpoint_violation_rate) + " kadarı hedefin dışında.";
-      } else if (closest) {
-        story += " Aynı yöntem odaları da hedefe en yakın tutuyor.";
-      }
-      if (lowest.mean_setpoint_violation_rate >= 0.5) {
-        story += " En az elektrik harcayan yöntem odaları hedefte tutmuyor.";
-      }
-      answer.innerHTML = "<h2>Bu kayıt ne diyor?</h2><p>" + story + "</p>";
-      list.innerHTML = rows.map((row) => {
-        const pair = methods[row.id] || [row.id, ""];
-        return `<article>
-          <h3>${pair[0]}</h3>
-          <p class="plain">${pair[1]}</p>
-          <div class="nums">
-            <div><b>${kwhText(row.district_energy_kwh)}</b><span>üç binanın toplam elektriği</span></div>
-            <div><b>${pctText(row.mean_setpoint_violation_rate)}</b><span>hedefin dışında kalan süre</span></div>
-          </div>
-          <p class="meaning">${meaning(row.mean_setpoint_violation_rate)}</p>
-        </article>`;
-      }).join("");
+      const closest = ranked.reduce((a, b) => a.mean_setpoint_violation_rate <= b.mean_setpoint_violation_rate ? a : b);
+      energy.innerHTML = `<h2>Elektrik ve klima sonucu</h2>
+        <div class="card"><span>En az elektrik</span><b>${kwh(lowest.district_energy_kwh)}</b><span>${label(lowest.id)}. Düşük elektrik, oda hedefteyse iyidir.</span></div>
+        <div class="card"><span>Hedefe en yakın</span><b>${pct(closest.mean_setpoint_violation_rate)}</b><span>${label(closest.id)}. Yüzde, sıcaklığın ayar dışında kaldığı süredir.</span></div>
+        <ul>${rows.map((row) => `<li>${label(row.id)}<strong>${kwh(row.district_energy_kwh)}</strong></li>`).join("")}</ul>`;
+      const costs = rows.filter((row) => row.cost_total != null);
+      const carbons = rows.filter((row) => row.carbon_emissions_total != null);
+      side.innerHTML = `<h2>Kişi sayısı ve maliyet</h2>
+        <div class="card"><span>İçerideki kişi sayısı</span><b>not run</b><span>Kayıtta anlık kişi sayısı yok. Anket katılımcıları bu binanın sakinleri değildir.</span></div>
+        <div class="card"><span>Maliyet göstergesi</span><b>${costs.length ? kpi(costs.reduce((a, b) => a.cost_total <= b.cost_total ? a : b).cost_total) : "not run"}</b><span>${costs.length ? "En küçük kayıtlı CityLearn maliyet göstergesi: " + label(costs.reduce((a, b) => a.cost_total <= b.cost_total ? a : b).id) + ". Bu bir fatura tutarı değildir." : "Maliyet kaydı yok."}</span></div>
+        <div class="card"><span>Karbon göstergesi</span><b>${carbons.length ? kpi(carbons.reduce((a, b) => a.carbon_emissions_total <= b.carbon_emissions_total ? a : b).carbon_emissions_total) : "not run"}</b><span>${carbons.length ? "En küçük kayıtlı karbon göstergesi: " + label(carbons.reduce((a, b) => a.carbon_emissions_total <= b.carbon_emissions_total ? a : b).id) + "." : "Karbon kaydı yok."}</span></div>`;
+      callouts.innerHTML = `<article class="callout"><span>Bu çizim süstür, canlı model değildir.</span><b>${data.episode_steps || "not run"} saat</b><span>Kayıtlı koşu uzunluğu.</span></article>
+        <article class="callout"><span>Bu kayıt ne diyor?</span><b>${label(lowest.id)}</b><span>En az elektriği bu yöntem kullanmış. Hedefe en yakın yöntem: ${label(closest.id)}.</span></article>`;
+      strip.innerHTML = `<article><span>Klima</span><b style="font-size:16px">${label(closest.id)}</b><span class="muted">Hedefin dışında ${pct(closest.mean_setpoint_violation_rate)}. Canlı klima durumu yok.</span></article>
+        <article><span>Kişi durumu</span><b style="font-size:16px">not run</b><span class="muted">Kayıtlı doluluk sayısı yok.</span></article>
+        <article><span>Güvenlik</span><b style="font-size:16px">not run</b><span class="muted">Güvenlik olayı kaydı yok.</span></article>`;
     }
 
-    fetch("/api/overview").then((r) => r.json()).then((payload) => {
+    fetch("/api/overview").then((response) => response.json()).then((payload) => {
       data = payload;
-      const hours = document.getElementById("hours");
-      hours.textContent = payload.episode_steps
-        ? payload.episode_steps + " saat sürüyor. Elektrik, üç binanın şebekeden çektiği toplamdır. Yüzde, iç sıcaklığın ayarlanan aralığın dışında kaldığı süredir. Bu bir anket değildir."
-        : "Elektrik, üç binanın şebekeden çektiği toplamdır. Yüzde, iç sıcaklığın ayarlanan aralığın dışında kaldığı süredir.";
       draw();
     }).catch(() => {
-      document.getElementById("answer").textContent = "Sonuçlar yüklenemedi. Sayfayı bu adresin kökünden aç: 127.0.0.1:8000";
+      document.getElementById("energy").innerHTML = "<h2>Elektrik ve klima sonucu</h2><p class='muted'>Sonuçlar yüklenemedi.</p>";
     });
   </script>
 </body>

@@ -246,13 +246,19 @@ def _overview_row(controller_id: str, controller: object) -> dict:
             "district_energy_kwh": None,
             "mean_setpoint_violation_rate": None,
             "delta_district_energy_kwh_vs_nominal": None,
+            "cost_total": None,
+            "carbon_emissions_total": None,
         }
+    kpis = controller.get("citylearn_district_kpis")
+    kpis = kpis if isinstance(kpis, dict) else {}
     return {
         "id": controller_id,
         "status": controller.get("status", "not run"),
         "district_energy_kwh": controller.get("district_energy_kwh"),
         "mean_setpoint_violation_rate": controller.get("mean_setpoint_violation_rate"),
         "delta_district_energy_kwh_vs_nominal": controller.get("delta_district_energy_kwh_vs_nominal"),
+        "cost_total": kpis.get("cost_total"),
+        "carbon_emissions_total": kpis.get("carbon_emissions_total"),
     }
 
 
