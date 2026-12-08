@@ -1,17 +1,17 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 
-import 'router/app_router.dart';
-import 'theme/app_theme.dart';
+import '../features/lab/presentation/building_energy_lab.dart';
 
 class SmartBuildingApp extends StatelessWidget {
   const SmartBuildingApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'Bina simülasyonu',
-      theme: AppTheme.light(),
-      routerConfig: appRouter,
+    final brightness = WidgetsBinding.instance.platformDispatcher.platformBrightness;
+    return CupertinoApp(
+      title: 'Building Energy Lab',
+      theme: CupertinoThemeData(brightness: brightness),
+      home: const BuildingEnergyLab(),
       debugShowCheckedModeBanner: false,
     );
   }

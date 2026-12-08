@@ -64,6 +64,7 @@ class SimulationOverview {
     this.datasetName,
     this.episodeSteps,
     this.statisticalTest,
+    this.buildingNames = const [],
   });
 
   final String status;
@@ -73,6 +74,7 @@ class SimulationOverview {
   final String? datasetName;
   final int? episodeSteps;
   final String? statisticalTest;
+  final List<String> buildingNames;
 
   bool get hasResults => status != 'not run' && scenarios.isNotEmpty;
 
@@ -96,8 +98,16 @@ class SimulationOverview {
       datasetName: json['dataset_name'] as String?,
       episodeSteps: json['episode_steps'] as int?,
       statisticalTest: json['statistical_test'] as String?,
+      buildingNames: _stringList(json['building_names']),
     );
   }
+}
+
+List<String> _stringList(Object? value) {
+  if (value is! List) {
+    return const [];
+  }
+  return [for (final item in value) if (item is String) item];
 }
 
 double? _asDouble(Object? value) {

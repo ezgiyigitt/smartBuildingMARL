@@ -47,7 +47,9 @@ void main() {
         child: const SmartBuildingApp(),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
     expect(find.textContaining('Simülasyon sonuçları'), findsOneWidget);
     expect(find.textContaining('gerçek klimayı kontrol etmez'), findsOneWidget);
     expect(find.text('Soğutma kapalı'), findsOneWidget);
